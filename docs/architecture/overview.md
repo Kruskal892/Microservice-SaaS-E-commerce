@@ -28,18 +28,7 @@ validation and TanStack Query / Axios credential submission.
 The gateway has one upstream, auth; it does not yet route among multiple
 business services or authenticate users.
 
-```mermaid
-flowchart LR
-    Browser["Browser"] --> Frontend["Next.js client :3000<br/>Header, ThemeToggle, /login, /sign-up, /forgot-password, and Tailwind tokens"]
-    Frontend -->|"NEXT_PUBLIC_API_URL (registration, verification, login, password recovery)"| Gateway["API gateway<br/>Express :8080"]
-    Client["HTTP client"] --> Gateway
-    Client --> Auth["Auth service<br/>Express :6001"]
-    Gateway -->|"All paths except local health"| Auth
-    Gateway --> Health["GET /gateway-health<br/>Local JSON response"]
-    Auth -->|"Email lookup & user persistence via Prisma"| Mongo[("MongoDB<br/>users and images")]
-    Auth -->|"OTP checks, counters, TTLs"| Redis[("Redis")]
-    Auth -->|"Activation email via Nodemailer"| SMTP["SMTP provider"]
-```
+![System Context](../diagrams/architecture/02-system-context.svg)
 
 Arrows describe dependencies in current source, not confirmed connectivity.
 Auth root and gateway health responses are local greetings, not readiness probes.

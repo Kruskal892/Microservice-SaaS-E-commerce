@@ -17,25 +17,7 @@ cart/order persistence, seeded catalog, browser credential storage, or commerce
 database models. An external HTML prototype does not add these capabilities to
 the repository. See [implementation status](../operations/implementation-status.md).
 
-```mermaid
-erDiagram
-    users o|--o| images : "optional avatar via images.userId"
-    users {
-        ObjectId id PK "mapped to _id"
-        string name
-        string email UK
-        string password "optional"
-        string_array following
-        datetime createdAt
-        datetime updatedAt
-    }
-    images {
-        ObjectId id PK "mapped to _id"
-        string file_id
-        string url
-        ObjectId userId UK "optional relation to users.id"
-    }
-```
+![Current Prisma Schema](../diagrams/architecture/01-prisma-schema.svg)
 
 Both directions of the avatar association are optional. `images.userId` is the
 relation scalar and is unique, allowing at most one related image per user.

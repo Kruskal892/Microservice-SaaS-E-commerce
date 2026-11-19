@@ -1,0 +1,215 @@
+<svg viewBox="0 0 960 488" width="960" height="488" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-context-title system-context-desc">
+  <title id="system-context-title">System Context</title>
+  <desc id="system-context-desc">High-level system context showing browser and HTTP clients routing through the Next.js storefront and Express API Gateway to Auth Service, MongoDB, Redis, and SMTP.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="487" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">ARCHITECTURE · SYSTEM CONTEXT</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">System Context</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <g data-role="zone">
+          <rect x="32" y="36" width="224" height="312" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.9"/>
+          <rect x="44" y="40" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="66" y="49" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CLIENTS</text>
+        </g>
+        <g data-role="zone">
+          <rect x="292" y="36" width="368" height="312" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.9"/>
+          <rect x="304" y="40" width="80" height="12" rx="2" fill="var(--paper)"/>
+          <text x="344" y="49" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">EDGE &amp; SERVICES</text>
+        </g>
+        <g data-role="zone">
+          <rect x="696" y="36" width="232" height="312" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.9"/>
+          <rect x="708" y="40" width="80" height="12" rx="2" fill="var(--paper)"/>
+          <text x="748" y="49" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DATA &amp; EXTERNAL</text>
+        </g>
+        <path d="M 144,132 L 144,172" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="152" y="146" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="168" y="155" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UI</text>
+        </g>
+        <path d="M 232,204 L 320,204" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <g data-role="arrow-label">
+          <rect x="252" y="182" width="48" height="12" rx="2" fill="var(--paper)"/>
+          <text x="276" y="191" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">API URL</text>
+        </g>
+        <path d="M 232,288 L 260,288 Q 268,288 268,280 L 268,232 Q 268,224 276,224 L 320,224" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 232,304 L 548,304 Q 556,304 556,296 L 556,244" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="358" y="314" width="68" height="12" rx="2" fill="var(--paper)"/>
+          <text x="392" y="323" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DIRECT HTTP</text>
+        </g>
+        <path d="M 448,212 L 488,212" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="448" y="190" width="40" height="12" rx="2" fill="var(--paper)"/>
+          <text x="468" y="199" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PROXY</text>
+        </g>
+        <path d="M 384,180 L 384,136" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="396" y="152" width="40" height="12" rx="2" fill="var(--paper)"/>
+          <text x="416" y="161" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">LOCAL</text>
+        </g>
+        <path d="M 636,196 L 664,196 Q 672,196 672,188 L 672,116 Q 672,108 680,108 L 720,108" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="650" y="84" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="672" y="93" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PRISMA</text>
+        </g>
+        <path d="M 636,212 L 720,212" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="648" y="190" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="678" y="199" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OTP / TTL</text>
+        </g>
+        <path d="M 636,228 L 664,228 Q 672,228 672,236 L 672,292 Q 672,300 680,300 L 720,300" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <g data-role="arrow-label">
+          <rect x="656" y="312" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="672" y="321" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SMTP</text>
+        </g>
+        <g data-role="node" data-variant="input">
+          <rect x="56" y="76" width="176" height="56" rx="6" fill="var(--paper)"/>
+          <rect x="56" y="76" width="176" height="56" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+          <rect x="64" y="82" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="78" y="91" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+          <text x="144" y="112" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Browser</text>
+          <text x="144" y="126" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Storefront UI</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="56" y="172" width="176" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="56" y="172" width="176" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="64" y="178" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="78" y="187" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WEB</text>
+          <text x="144" y="204" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Next.js Client</text>
+          <text x="144" y="218" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">localhost:3000</text>
+          <text x="144" y="230" fill="var(--soft)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Auth &amp; tokens</text>
+        </g>
+        <g data-role="node" data-variant="input">
+          <rect x="56" y="268" width="176" height="56" rx="6" fill="var(--paper)"/>
+          <rect x="56" y="268" width="176" height="56" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+          <rect x="64" y="274" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="78" y="283" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+          <text x="144" y="304" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">HTTP Client</text>
+          <text x="144" y="318" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Direct / tests</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="320" y="76" width="148" height="60" rx="6" fill="var(--paper)"/>
+          <rect x="320" y="76" width="148" height="60" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="328" y="82" width="32" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="344" y="91" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ROUTE</text>
+          <text x="394" y="112" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Gateway Health</text>
+          <text x="394" y="126" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">GET /gateway-health</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="320" y="180" width="128" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="320" y="180" width="128" height="64" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="328" y="186" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="342" y="195" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+          <text x="384" y="216" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">API Gateway</text>
+          <text x="384" y="230" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Express :8080</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="488" y="180" width="148" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="488" y="180" width="148" height="64" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="496" y="186" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="510" y="195" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+          <text x="562" y="216" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Auth Service</text>
+          <text x="562" y="230" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Express :6001</text>
+          
+        </g>
+        <g data-role="node" data-variant="store">
+          <rect x="720" y="76" width="184" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="720" y="76" width="184" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="728" y="82" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="742" y="91" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+          <text x="812" y="112" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">MongoDB</text>
+          <text x="812" y="126" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">users &amp; images</text>
+          
+        </g>
+        <g data-role="node" data-variant="store">
+          <rect x="720" y="180" width="184" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="720" y="180" width="184" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="728" y="186" width="32" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="744" y="195" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
+          <text x="812" y="216" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Redis</text>
+          <text x="812" y="230" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">OTP, locks, TTL</text>
+          
+        </g>
+        <g data-role="node" data-variant="external">
+          <rect x="720" y="268" width="184" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="720" y="268" width="184" height="64" rx="6" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+          <rect x="728" y="274" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="742" y="283" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+          <text x="812" y="304" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">SMTP Provider</text>
+          <text x="812" y="318" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Nodemailer</text>
+          
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="380" x2="928" y2="380" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="401" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="392" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="401" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Core services</text>
+          <rect x="292" y="392" width="18" height="12" rx="3" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="401" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Data store</text>
+          <rect x="472" y="392" width="18" height="12" rx="3" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="498" y="401" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">External provider</text>
+          <line x1="652" y1="398" x2="670" y2="398" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+          <text x="678" y="401" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Primary proxy path</text>
+        </g>
+  </g>
+</svg>
