@@ -134,27 +134,7 @@ the current generator produces the client consumed through `@prisma/client`.
 
 ## Workspace and build dependencies
 
-```mermaid
-flowchart TD
-    Root["Root npm workspace<br/>apps/* and packages"] --> Auth["auth-service"]
-    Root --> Gateway["api-gateway"]
-    Root --> Client["client<br/>Next.js and Tailwind"]
-    Client --> Next["Next.js build<br/>apps/client/.next"]
-    Root --> Vendor["vendor<br/>Next.js Seller Center"]
-    Vendor --> VendorNext["Next.js build<br/>apps/vendor/.next"]
-    Root --> Shared["shared workspace<br/>packages/"]
-    Root --> AuthE2E["auth-service-e2e"]
-    Root --> GatewayE2E["api-gateway-e2e"]
-    Client -->|"TypeScript reference and browser source imports"| Shared
-    Vendor -->|"TypeScript reference and shared theme/UI tokens"| Shared
-    Auth -->|"TypeScript reference and bundled aliases"| Shared
-    Gateway -->|"TypeScript reference and Webpack aliases"| Shared
-    AuthE2E -->|"build and serve dependencies"| Auth
-    GatewayE2E -->|"build and serve dependencies"| Gateway
-    Auth --> Esbuild["esbuild<br/>apps/auth-service/dist"]
-    Gateway --> Webpack["Webpack<br/>apps/api-gateway/dist"]
-    Shared --> TSC["TypeScript library build<br/>packages/dist"]
-```
+![Workspace and Build Dependencies](../diagrams/architecture/03-workspace-dependencies.svg)
 
 These are configured dependencies, not results of a build. The E2E projects have
 explicit `e2e` targets; the Nx Jest plugin excludes them from `test` inference.

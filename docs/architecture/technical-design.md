@@ -84,23 +84,7 @@ pending or succeeded, focuses `OtpInput` on error, and redirects to `/login` on
 success. `OtpInput` itself does not
 submit, resend, or enforce server rate limits.
 
-```mermaid
-flowchart LR
-    Main["Auth main.ts<br/>Express wiring and listener"] --> Parser["cookieParser after JSON parsing"]
-    Parser --> Router["routes/auth.router.ts"]
-    Router --> Controller["controller/auth.controller.ts<br/>HTTP response and orchestration"]
-    Router -->|"Recovery OTP route calls helper directly"| Validation
-    Controller --> Validation["utils/auth.helper.ts<br/>Input validation and OTP policy"]
-    Controller --> Prisma["packages/libs/prisma"]
-    Controller --> JWT["jsonwebtoken<br/>Signing and refresh verification"]
-    Controller --> Cookies["utils/cookies/setCookies.ts<br/>Express cookie writing"]
-    Validation --> Redis["packages/libs/redis"]
-    Validation --> Prisma
-    Validation --> Mail["mail/mail.client.ts<br/>EJS and Nodemailer"]
-    Main --> Errors["packages/error-handler"]
-    Controller --> Errors
-    Validation --> Errors
-```
+![Implementation Ownership](../diagrams/architecture/13-implementation-ownership.svg)
 
 The diagram reflects today's mixed helper/controller responsibilities; no
 registration service layer exists. The [auth structure plan](../future-plans/architecture/auth-service-structure-plan.md)
