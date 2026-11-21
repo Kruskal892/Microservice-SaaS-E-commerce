@@ -1,0 +1,198 @@
+<svg viewBox="0 0 960 632" width="960" height="632" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="registration-otp-delivery-title registration-otp-delivery-desc">
+  <title id="registration-otp-delivery-title">Registration and OTP Delivery</title>
+  <desc id="registration-otp-delivery-desc">Sequence diagram of user registration validation, duplicate email lookup, Redis cooldown and lock enforcement, SMTP activation email delivery, and OTP persistence.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="631" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">SEQUENCE · AUTH SERVICE</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Registration and OTP Delivery</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <g data-role="fragment">
+          <rect x="64" y="236" width="840" height="248" rx="4" fill="var(--zone-fill)" stroke="var(--lifeline)" stroke-width="1"/>
+          <rect x="64" y="236" width="40" height="16" rx="2" fill="var(--paper)" stroke="var(--lifeline)" stroke-width="1"/>
+          <text x="84" y="247" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">ALT</text>
+          <text x="114" y="247" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.04em">[existing user or Redis restriction]</text>
+          <line x1="72" y1="280" x2="896" y2="280" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="76" y="294" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.04em">[new user &amp; not restricted]</text>
+        </g>
+        <line x1="108" y1="80" x2="108" y2="512" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="300" y1="80" x2="300" y2="512" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="492" y1="80" x2="492" y2="512" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="680" y1="80" x2="680" y2="512" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="856" y1="80" x2="856" y2="512" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+        <rect x="296" y="112" width="8" height="360" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+        <rect x="488" y="184" width="8" height="28" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+        <rect x="676" y="288" width="8" height="28" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+        <rect x="852" y="380" width="8" height="28" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+        <line x1="112" y1="116" x2="294" y2="116" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <g data-role="arrow-label">
+          <rect x="131" y="96" width="144" height="12" rx="2" fill="var(--paper)"/>
+          <text x="203" y="105" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">1. POST /user-registration</text>
+        </g>
+        <path d="M 304,136 H 334 Q 340,136 340,142 V 150 Q 340,156 334,156 H 306" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="348" y="140" width="128" height="12" rx="2" fill="var(--paper)"/>
+          <text x="412" y="149" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">2. Validate &amp; normalize</text>
+        </g>
+        <line x1="304" y1="188" x2="486" y2="188" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="323" y="168" width="144" height="12" rx="2" fill="var(--paper)"/>
+          <text x="395" y="177" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">3. users.findUnique(email)</text>
+        </g>
+        <line x1="488" y1="212" x2="306" y2="212" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="353" y="192" width="88" height="12" rx="2" fill="var(--paper)"/>
+          <text x="397" y="201" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">4. User or null</text>
+        </g>
+        <line x1="296" y1="268" x2="114" y2="268" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="137" y="248" width="136" height="12" rx="2" fill="var(--paper)"/>
+          <text x="205" y="257" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">5. 400 error / retryAfter</text>
+        </g>
+        <line x1="304" y1="312" x2="674" y2="312" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="413" y="292" width="152" height="12" rx="2" fill="var(--paper)"/>
+          <text x="489" y="301" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">6. Check locks, SET NX, INCR</text>
+        </g>
+        <line x1="676" y1="336" x2="306" y2="336" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="459" y="316" width="64" height="12" rx="2" fill="var(--paper)"/>
+          <text x="491" y="325" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">7. Allowed</text>
+        </g>
+        <path d="M 304,348 H 334 Q 340,348 340,354 V 362 Q 340,368 334,368 H 306" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="348" y="352" width="128" height="12" rx="2" fill="var(--paper)"/>
+          <text x="412" y="361" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">8. Generate 4-digit OTP</text>
+        </g>
+        <line x1="304" y1="392" x2="850" y2="392" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <g data-role="arrow-label">
+          <rect x="511" y="372" width="132" height="12" rx="2" fill="var(--paper)"/>
+          <text x="577" y="381" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">9. Send activation email</text>
+        </g>
+        <line x1="852" y1="416" x2="306" y2="416" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="529" y="396" width="100" height="12" rx="2" fill="var(--paper)"/>
+          <text x="579" y="405" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">10. SMTP accepted</text>
+        </g>
+        <line x1="304" y1="444" x2="674" y2="444" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="405" y="424" width="168" height="12" rx="2" fill="var(--paper)"/>
+          <text x="489" y="433" fill="var(--soft)" font-size="8" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">11. SET OTP 300s + cooldown 60s</text>
+        </g>
+        <line x1="296" y1="472" x2="114" y2="472" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="137" y="452" width="136" height="12" rx="2" fill="var(--paper)"/>
+          <text x="205" y="461" fill="var(--accent)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">12. 200 OTP sent (or 503)</text>
+        </g>
+        <g data-role="node" data-variant="input">
+          <rect x="40" y="28" width="136" height="52" rx="6" fill="var(--paper)"/>
+          <rect x="40" y="28" width="136" height="52" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+          <rect x="48" y="34" width="32" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="64" y="43" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ACTOR</text>
+          <text x="108" y="64" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Client</text>
+          <text x="108" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Next.js / HTTP</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="226" y="28" width="148" height="52" rx="6" fill="var(--paper)"/>
+          <rect x="226" y="28" width="148" height="52" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="234" y="34" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="248" y="43" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+          <text x="300" y="64" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Registration</text>
+          <text x="300" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">auth.controller</text>
+          
+        </g>
+        <g data-role="node" data-variant="store">
+          <rect x="424" y="28" width="136" height="52" rx="6" fill="var(--paper)"/>
+          <rect x="424" y="28" width="136" height="52" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="432" y="34" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="446" y="43" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+          <text x="492" y="64" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">MongoDB</text>
+          <text x="492" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Prisma users</text>
+          
+        </g>
+        <g data-role="node" data-variant="store">
+          <rect x="614" y="28" width="132" height="52" rx="6" fill="var(--paper)"/>
+          <rect x="614" y="28" width="132" height="52" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="622" y="34" width="32" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="638" y="43" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
+          <text x="680" y="64" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Redis</text>
+          <text x="680" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Locks &amp; OTP</text>
+          
+        </g>
+        <g data-role="node" data-variant="external">
+          <rect x="790" y="28" width="132" height="52" rx="6" fill="var(--paper)"/>
+          <rect x="790" y="28" width="132" height="52" rx="6" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+          <rect x="798" y="34" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="812" y="43" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+          <text x="856" y="64" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">EJS / SMTP</text>
+          <text x="856" y="78" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Nodemailer</text>
+          
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="528" x2="928" y2="528" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="549" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <line x1="112" y1="546" x2="130" y2="546" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <text x="138" y="549" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Sync call</text>
+          <line x1="292" y1="546" x2="310" y2="546" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="318" y="549" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Return / reply</text>
+          <line x1="472" y1="546" x2="490" y2="546" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+          <text x="498" y="549" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Headline outcome</text>
+        </g>
+  </g>
+</svg>
