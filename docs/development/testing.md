@@ -321,14 +321,7 @@ coverage; mocked assertions do not prove those contracts.
 
 ## E2E lifecycle
 
-```mermaid
-flowchart LR
-    Target["Explicit e2e target"] --> Build["Build app"]
-    Build --> Serve["Start app serve target"]
-    Serve --> Wait["Wait for HOST / PORT"]
-    Wait --> Test["Axios GET / assertion"]
-    Test --> Teardown["killPort configured port"]
-```
+![E2E Test Lifecycle](../diagrams/development/02-e2e-lifecycle.svg)
 
 Both E2E projects define this lifecycle in their own package/Jest setup.
 Auth defaults to `localhost:6001` in readiness and Axios; teardown kills port 6001

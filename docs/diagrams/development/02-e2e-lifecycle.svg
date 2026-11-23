@@ -1,0 +1,135 @@
+<svg viewBox="0 0 960 428" width="960" height="428" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="e2e-lifecycle-title e2e-lifecycle-desc">
+  <title id="e2e-lifecycle-title">E2E Test Lifecycle</title>
+  <desc id="e2e-lifecycle-desc">Six-step end-to-end test execution pipeline from explicit Nx E2E target through build, serve, readiness wait, Axios HTTP assertion, and port teardown.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="427" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">PIPELINE · TESTING</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">E2E Test Lifecycle</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <path d="M 284,100 L 364,100" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 600,100 L 680,100" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 796,132 L 796,164 Q 796,172 788,172 L 172,172 Q 164,172 164,180 L 164,212" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 284,244 L 364,244" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <path d="M 600,244 L 680,244" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="node" data-variant="input">
+          <rect x="48" y="68" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="48" y="68" width="236" height="64" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+          <rect x="56" y="74" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="84" y="83" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">01 · TARGET</text>
+          <text x="166" y="104" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Explicit E2E Target</text>
+          <text x="166" y="118" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">nx e2e &lt;app&gt;-e2e</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="364" y="68" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="364" y="68" width="236" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="372" y="74" width="52" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="398" y="83" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">02 · BUILD</text>
+          <text x="482" y="104" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Build App</text>
+          <text x="482" y="118" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Compile target bundle</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="680" y="68" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="680" y="68" width="236" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="688" y="74" width="52" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="714" y="83" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">03 · SERVE</text>
+          <text x="798" y="104" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Start Serve Target</text>
+          <text x="798" y="118" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Launch app process</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="48" y="212" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="48" y="212" width="236" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="56" y="218" width="48" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="80" y="227" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">04 · WAIT</text>
+          <text x="166" y="248" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Wait for HOST / PORT</text>
+          <text x="166" y="262" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Ready probe</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="364" y="212" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="364" y="212" width="236" height="64" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="372" y="218" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="400" y="227" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">05 · ASSERT</text>
+          <text x="482" y="248" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Axios GET / Assertion</text>
+          <text x="482" y="262" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Verify live HTTP response</text>
+          
+        </g>
+        <g data-role="node" data-variant="store">
+          <rect x="680" y="212" width="236" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="680" y="212" width="236" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="688" y="218" width="52" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="714" y="227" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">06 · CLEAN</text>
+          <text x="798" y="248" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Teardown Port</text>
+          <text x="798" y="262" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">killPort configured port</text>
+          
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="320" x2="928" y2="320" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="341" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="332" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="341" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Assertion step</text>
+          <rect x="292" y="332" width="18" height="12" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="341" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Lifecycle stage</text>
+          <rect x="472" y="332" width="18" height="12" rx="3" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="498" y="341" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Cleanup / teardown</text>
+        </g>
+  </g>
+</svg>

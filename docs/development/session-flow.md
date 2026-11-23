@@ -30,28 +30,7 @@ Protected routes such as `GET /api/logged-in-user` mount [`isAuthenticated`](../
 
 Because `access_token` JWTs expire after 15 minutes while `refresh_token` lasts 7 days, [`axiosInstance.ts`](../../apps/client/src/utils/axiosInstance.ts) registers a response interceptor to refresh expired access tokens transparently:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant UI as React / TanStack Query
-    participant Axios as axiosInstance Interceptor
-    participant Auth as Auth Service (/api)
-    UI->>Axios: GET /api/logged-in-user (or protected route)
-    Axios->>Auth: Forward request with cookies
-    Auth-->>Axios: 401 Unauthorized (expired access_token)
-    Axios->>Axios: Check guards (!401, _retry, /api/login, /api/refresh-token)
-    Axios->>Axios: Mark originalRequest._retry = true
-    Axios->>Auth: POST /api/refresh-token (shared refreshPromise)
-    alt Refresh succeeds (201)
-        Auth-->>Axios: Set-Cookie: new access_token (15m JWT)
-        Axios->>Auth: Replay originalRequest once
-        Auth-->>UI: 200 OK response
-    else Refresh fails with 401
-        Auth-->>Axios: 401 Unauthorized
-        Axios->>Axios: Redirect to /login unless url === '/api/logged-in-user'
-        Axios-->>UI: Reject with refreshError
-    end
-```
+![Automatic Token Refresh (axiosInstance)](../diagrams/development/01-axios-token-refresh.svg)
 
 ### Single-flight deduplication (`refreshPromise`)
 
