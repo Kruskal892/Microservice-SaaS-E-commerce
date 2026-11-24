@@ -68,13 +68,7 @@ SVG support. The 2026-10-26 input/assets changes have not been production-built.
 The actual [Dockerfile](../../apps/auth-service/Dockerfile) is a single-stage
 scaffold:
 
-```mermaid
-flowchart LR
-    Build["Nx build and prune"] --> Dist["Prepared dist"]
-    Dist --> Image["FROM node:lts-alpine<br/>WORKDIR /app<br/>COPY dist ."]
-    Image --> Install["npm --omit=dev -f install"]
-    Install --> Run["PORT=3000<br/>node main.js"]
-```
+![Auth Service Docker Image](../diagrams/operations/01-auth-docker-image.svg)
 
 It uses a floating Node LTS Alpine base, sets `HOST=0.0.0.0` and `PORT=3000`,
 copies dist, runs `npm --omit=dev -f install`, then starts `main.js`. It does not
@@ -105,12 +99,7 @@ does not rewrite them. The served document is loaded at auth startup.
 
 ## Network topology
 
-```mermaid
-flowchart LR
-    Gateway["Host-run gateway :8080"] -->|"AUTH_SERVICE_URL=http://localhost:6001"| Published["Host port 6001"]
-    Published -->|"Docker -p 6001:3000"| Auth["Auth container :3000"]
-    Auth --> Dependencies["MongoDB / Redis / SMTP<br/>Container-reachable addresses"]
-```
+![Docker Network Topology](../diagrams/operations/02-network-topology.svg)
 
 The diagram is a proposed way to use the existing port mapping, not a deployed
 environment. Separate containers need a reachable auth network hostname and
@@ -151,14 +140,7 @@ procedures remain unimplemented.
 
 Source: [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
 
-```mermaid
-flowchart LR
-    Trigger["Push to master<br/>or pull request"] --> Checkout["Checkout repository"]
-    Checkout --> Node["Set up Node 24<br/>npm cache"]
-    Node --> Install["npm ci"]
-    Install --> Checks["nx run-many<br/>lint test build typecheck"]
-    Checks --> Fix["nx fix-ci<br/>if: always"]
-```
+![Continuous Integration Workflow](../diagrams/operations/03-continuous-integration.svg)
 
 The final `nx fix-ci` step is configured with `if: always()`, including after
 earlier failures. E2E, formatting, image publication, and deployment are not
