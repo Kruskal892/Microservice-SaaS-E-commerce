@@ -52,13 +52,7 @@ logs, screenshots, and PR evidence.
 
 ## Ports and local topology
 
-```mermaid
-flowchart LR
-    Browser["Next.js client<br/>localhost:3000"] -->|"NEXT_PUBLIC_API_URL (registration, OTP verification, login)"| Gateway["Gateway HTTP<br/>:8080"]
-    Gateway -->|"AUTH_SERVICE_URL"| Auth["Auth HTTP<br/>:6001"]
-    AuthDebug["Nx inspector :9229"] -.-> Auth
-    GatewayDebug["Nx inspector :9230"] -.-> Gateway
-```
+![Ports and Local Topology](../diagrams/reference/01-ports-local-topology.svg)
 
 Leave `PORT` unset in `.env` and the launching shell when running `npm run dev`.
 A shared override reaches both services, causing a port conflict. To use custom
