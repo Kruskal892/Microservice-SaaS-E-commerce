@@ -74,23 +74,7 @@ The graph groups task dependencies; the task table above owns the detailed
 prerequisites. All nodes are future completion gates, including tasks with
 partial source work.
 
-```mermaid
-flowchart LR
-    F["F-01 to F-04<br/>Reliable foundation"] --> A["A-01, D-01, A-02<br/>Complete identity"]
-    P["P-01<br/>Confirm scope"] --> A
-    P --> C["C-01, C-02<br/>Catalog owner and data"]
-    A --> Cart["C-03, U-01<br/>Cart and storefront"]
-    C --> Cart
-    P --> O["O-01<br/>Order and payment decisions"]
-    C --> O
-    Cart --> Orders["O-02, U-02<br/>Orders and checkout"]
-    O --> Orders
-    Orders --> Ops["Ops-01<br/>Release readiness"]
-    F --> Ops
-    Checks["R-01, Q-01<br/>Contracts and meaningful checks"] -.-> A
-    Checks -.-> Orders
-    Checks -.-> Ops
-```
+![Delivery Increments Dependency Map](../diagrams/future-plans/09-delivery-increments.svg)
 
 1. **Reliable foundation:** F-01 through F-04. Exit with trustworthy health,
    forwarding, client identity policy, and clear packaging.

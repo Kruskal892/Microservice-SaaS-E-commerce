@@ -1,0 +1,171 @@
+<svg viewBox="0 0 960 540" width="960" height="540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="delivery-increments-title delivery-increments-desc">
+  <title id="delivery-increments-title">Delivery Increments Dependency Map</title>
+  <desc id="delivery-increments-desc">Dependency graph of tracked workstreams from F-01..04 and P-01 through identity, catalog, cart, order policy, checkout (O-02/U-02), and release readiness (Ops-01).</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="539" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">ROADMAP · IMPLEMENTATION PLAN</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Delivery Increments Dependency Map</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <path d="M 204,88 L 260,88" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 120,120 L 120,312 Q 120,320 128,320 L 816,320 Q 824,320 824,312 L 824,240" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <path d="M 204,180 L 224,180 Q 232,180 232,172 L 232,116 Q 232,108 240,108 L 260,108" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 204,196 L 260,196" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 204,212 L 224,212 Q 232,212 232,220 L 232,272 Q 232,280 240,280 L 456,280" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 412,96 L 428,96 Q 436,96 436,104 L 436,128 Q 436,136 444,136 L 456,136" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 412,188 L 428,188 Q 436,188 436,180 L 436,164 Q 436,156 444,156 L 456,156" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 412,208 L 428,208 Q 436,208 436,216 L 436,256 Q 436,264 444,264 L 456,264" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 604,148 L 620,148 Q 628,148 628,156 L 628,184 Q 628,192 636,192 L 652,192" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <path d="M 604,272 L 620,272 Q 628,272 628,264 L 628,224 Q 628,216 636,216 L 652,216" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <path d="M 800,204 L 836,204" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <path d="M 336,356 L 336,128" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <path d="M 724,356 L 724,240" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <path d="M 884,356 L 884,240" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="node" data-variant="default">
+          <rect x="36" y="60" width="168" height="60" rx="6" fill="var(--paper)"/>
+          <rect x="36" y="60" width="168" height="60" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="44" y="66" width="44" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="66" y="75" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">F-01..04</text>
+          <text x="120" y="96" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Foundation</text>
+          <text x="120" y="110" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Reliable baseline</text>
+          
+        </g>
+        <g data-role="node" data-variant="input">
+          <rect x="36" y="164" width="168" height="60" rx="6" fill="var(--paper)"/>
+          <rect x="36" y="164" width="168" height="60" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+          <rect x="44" y="170" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="58" y="179" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">P-01</text>
+          <text x="120" y="200" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Confirm Scope</text>
+          <text x="120" y="214" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Product decisions</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="260" y="64" width="152" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="260" y="64" width="152" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="268" y="70" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="296" y="79" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">A-01 · D-01</text>
+          <text x="336" y="100" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Identity</text>
+          <text x="336" y="114" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Complete auth</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="260" y="164" width="152" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="260" y="164" width="152" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="268" y="170" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="296" y="179" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C-01 · C-02</text>
+          <text x="336" y="200" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Catalog</text>
+          <text x="336" y="214" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Owner &amp; data</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="456" y="116" width="148" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="456" y="116" width="148" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="464" y="122" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="492" y="131" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">C-03 · U-01</text>
+          <text x="530" y="152" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Cart &amp; UI</text>
+          <text x="530" y="166" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Storefront cart</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="456" y="240" width="148" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="456" y="240" width="148" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="464" y="246" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="478" y="255" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">O-01</text>
+          <text x="530" y="276" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Order Policy</text>
+          <text x="530" y="290" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Payment decisions</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="652" y="172" width="148" height="68" rx="6" fill="var(--paper)"/>
+          <rect x="652" y="172" width="148" height="68" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="660" y="178" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="688" y="187" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">O-02 · U-02</text>
+          <text x="726" y="208" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Orders &amp; Pay</text>
+          <text x="726" y="222" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Checkout flow</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="836" y="172" width="96" height="68" rx="6" fill="var(--paper)"/>
+          <rect x="836" y="172" width="96" height="68" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="844" y="178" width="36" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="862" y="187" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OPS-01</text>
+          <text x="884" y="208" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Release</text>
+          <text x="884" y="222" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Readiness</text>
+          
+        </g>
+        <g data-role="node" data-variant="optional">
+          <rect x="260" y="356" width="672" height="48" rx="6" fill="var(--paper)"/>
+          <rect x="260" y="356" width="672" height="48" rx="6" fill="var(--paper)" stroke="var(--soft)" stroke-width="0.9" stroke-dasharray="4,3"/>
+          <rect x="268" y="362" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="296" y="371" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">R-01 · Q-01</text>
+          <text x="596" y="392" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Contracts &amp; Meaningful Checks</text>
+          <text x="596" y="406" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Continuous verification across identity, orders, and release</text>
+          
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="432" x2="928" y2="432" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="453" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="444" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="453" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Checkout &amp; release target</text>
+          <rect x="292" y="444" width="18" height="12" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="453" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Delivery increment</text>
+          <line x1="472" y1="450" x2="490" y2="450" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="498" y="453" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Continuous quality / foundation link</text>
+        </g>
+  </g>
+</svg>

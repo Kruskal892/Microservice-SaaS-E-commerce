@@ -40,19 +40,7 @@ Google sign-in remains incomplete; session-aware header/profile and recovery UI 
 backend reset now requires a five-minute single-use token. These source-level additions do not complete the proposed
 identity journey or its browser verification gates.
 
-```mermaid
-flowchart TD
-    Foundation["Reliable foundation<br/>Gateway tests and packaging"] --> Identity["Complete identity and persistence"]
-    Scope["Confirm product scope<br/>Tenancy, currency, payment, ownership"] --> Identity
-    Scope --> Catalog["Catalog ownership and read APIs"]
-    Identity --> Cart["Customer-owned cart and frontend"]
-    Catalog --> Cart
-    Cart --> Orders["Orders and payment lifecycle<br/>Idempotency and stock consistency"]
-    Orders --> Release["Verified customer journey<br/>and production operations"]
-    Quality["Contracts, tests, documentation<br/>throughout implementation"] -.-> Foundation
-    Quality -.-> Cart
-    Quality -.-> Release
-```
+![Proposed Delivery Sequence](../diagrams/future-plans/01-proposed-delivery-sequence.svg)
 
 This is a dependency sketch, not a schedule. The
 [implementation plan](implementation-plan.md) owns task-level dependencies.
