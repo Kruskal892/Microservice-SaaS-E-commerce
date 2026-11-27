@@ -20,59 +20,7 @@ users and products are independently addressable. This is a logical ERD, not SQL
 
 ## 2. Proposed ERD
 
-```mermaid
-erDiagram
-    USER ||--o| CART : owns
-    USER ||--o{ ORDER : places
-    CART ||--o{ CART_ITEM : embeds
-    ORDER ||--|{ ORDER_ITEM : embeds
-    PRODUCT ||--o{ CART_ITEM : referenced_by
-    PRODUCT ||--o{ ORDER_ITEM : historical_reference
-    USER {
-        ObjectId id PK
-        string email UK
-        string passwordHash
-        datetime createdAt
-        datetime updatedAt
-    }
-    PRODUCT {
-        ObjectId id PK
-        string name
-        string description
-        int priceMinor
-        string currency
-        int stockQuantity
-        boolean active
-        datetime createdAt
-        datetime updatedAt
-    }
-    CART {
-        ObjectId id PK
-        ObjectId userId UK
-        int version
-        datetime updatedAt
-    }
-    CART_ITEM {
-        ObjectId productId
-        int quantity
-    }
-    ORDER {
-        ObjectId id PK
-        ObjectId userId
-        string idempotencyKey
-        string requestFingerprint
-        string status
-        string currency
-        int totalMinor
-        datetime createdAt
-    }
-    ORDER_ITEM {
-        ObjectId productId
-        string productName
-        int unitPriceMinor
-        int quantity
-    }
-```
+![Proposed Commerce Data Model](../../diagrams/future-plans/04-commerce-data-model.svg)
 
 PK/UK denote intended identifiers/unique indexes. User/product references are
 logical; order snapshots survive later product changes or removal.

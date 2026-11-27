@@ -82,18 +82,7 @@ dependency-injection containers, or base controllers.
 The following dependency direction is proposed; the current helper still mixes
 validation, Redis policy, and mail orchestration.
 
-```mermaid
-flowchart LR
-    Main["main.ts<br/>Listener startup"] --> App["app.ts<br/>Express composition"]
-    App --> Router["auth.router.ts"]
-    Router --> Controller["auth.controller.ts"]
-    Controller --> Validation["registration.validation.ts<br/>Pure input checks"]
-    Controller --> Registration["registration.service.ts"]
-    Registration --> Prisma["Existing Prisma client"]
-    Registration --> OTP["otp.service.ts"]
-    OTP --> Redis["Existing Redis client"]
-    OTP --> Mail["mail.client.ts<br/>EJS and SMTP"]
-```
+![Auth Service Responsibility Rules](../../diagrams/future-plans/03-auth-service-structure.svg)
 
 | File / owner            | Receives                                   | Returns / side effects                                 |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------------ |

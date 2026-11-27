@@ -1,0 +1,307 @@
+<svg viewBox="0 0 960 600" width="960" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="commerce-data-model-title commerce-data-model-desc">
+  <title id="commerce-data-model-title">Proposed Commerce Data Model</title>
+  <desc id="commerce-data-model-desc">Conceptual entity-relationship diagram for users, products, versioned carts with embedded items, and idempotent orders with historical item snapshots.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="599" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">ER / DATA MODEL · COMMERCE</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Proposed Commerce Data Model</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <path d="M 256,100 L 364,100" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+        <g data-role="arrow-label">
+          <rect x="294" y="78" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="310" y="87" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OWNS</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="258" y="108" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="274" y="117" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="328" y="108" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="344" y="117" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">0..1</text>
+        </g>
+        <path d="M 588,84 L 696,84" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+        <g data-role="arrow-label">
+          <rect x="620" y="62" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="642" y="71" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EMBEDS</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="588" y="92" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="604" y="101" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="660" y="92" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="676" y="101" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">0..*</text>
+        </g>
+        <path d="M 144,184 L 144,268" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+        <g data-role="arrow-label">
+          <rect x="162" y="220" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="184" y="229" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PLACES</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="110" y="192" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="126" y="201" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="106" y="246" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="122" y="255" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">0..*</text>
+        </g>
+        <path d="M 280,360 L 364,360" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+        <g data-role="arrow-label">
+          <rect x="300" y="338" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="322" y="347" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EMBEDS</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="284" y="368" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="300" y="377" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="328" y="368" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="344" y="377" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1..*</text>
+        </g>
+        <path d="M 812,248 L 812,128" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+        <g data-role="arrow-label">
+          <rect x="834" y="182" width="64" height="12" rx="2" fill="var(--paper)"/>
+          <text x="866" y="191" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REFERENCED</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="778" y="228" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="794" y="237" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="774" y="136" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="790" y="145" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">0..*</text>
+        </g>
+        <path d="M 696,360 L 588,360" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+        <g data-role="arrow-label">
+          <rect x="616" y="338" width="52" height="12" rx="2" fill="var(--paper)"/>
+          <text x="642" y="347" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SNAPSHOT</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="664" y="368" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="680" y="377" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">1</text>
+        </g>
+        <g data-role="arrow-label">
+          <rect x="592" y="368" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="608" y="377" fill="var(--link)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">0..*</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="32" y="36" width="224" height="144" rx="6" fill="var(--paper)"/>
+          <rect x="32" y="36" width="224" height="44" rx="6" fill="var(--paper-2)"/>
+          <rect x="32" y="74" width="224" height="6" fill="var(--paper-2)"/>
+          <rect x="32" y="36" width="224" height="144" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+          <line x1="32" y1="80" x2="256" y2="80" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="42" y="43" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="62" y="52" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="42" y="70" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">USER</text>
+          <text x="44" y="94" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+          <text x="56" y="94" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+          <text x="244" y="94" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="44" y="112" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="112" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">email</text>
+          <text x="244" y="112" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string (UK)</text>
+          <text x="44" y="130" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="130" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">passwordHash</text>
+          <text x="244" y="130" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="44" y="148" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="148" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt</text>
+          <text x="244" y="148" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+          <text x="44" y="166" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="166" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">updatedAt</text>
+          <text x="244" y="166" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="364" y="36" width="224" height="128" rx="6" fill="var(--paper)"/>
+          <rect x="364" y="36" width="224" height="44" rx="6" fill="var(--paper-2)"/>
+          <rect x="364" y="74" width="224" height="6" fill="var(--paper-2)"/>
+          <rect x="364" y="36" width="224" height="128" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+          <line x1="364" y1="80" x2="588" y2="80" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="374" y="43" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="394" y="52" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="374" y="70" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">CART</text>
+          <text x="376" y="94" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+          <text x="388" y="94" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+          <text x="576" y="94" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="376" y="112" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">→</text>
+          <text x="388" y="112" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">userId</text>
+          <text x="576" y="112" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId (UK)</text>
+          <text x="376" y="130" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="388" y="130" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">version</text>
+          <text x="576" y="130" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+          <text x="376" y="148" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="388" y="148" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">updatedAt</text>
+          <text x="576" y="148" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="696" y="36" width="232" height="92" rx="6" fill="var(--paper)"/>
+          <rect x="696" y="36" width="232" height="44" rx="6" fill="var(--paper-2)"/>
+          <rect x="696" y="74" width="232" height="6" fill="var(--paper-2)"/>
+          <rect x="696" y="36" width="232" height="92" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+          <line x1="696" y1="80" x2="928" y2="80" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="706" y="43" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="726" y="52" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="706" y="70" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">CART_ITEM</text>
+          <text x="708" y="94" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">→</text>
+          <text x="720" y="94" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">productId</text>
+          <text x="916" y="94" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="708" y="112" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="112" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">quantity</text>
+          <text x="916" y="112" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="32" y="268" width="248" height="200" rx="6" fill="var(--paper)"/>
+          <rect x="32" y="268" width="248" height="44" rx="6" fill="var(--accent-tint)"/>
+          <rect x="32" y="306" width="248" height="6" fill="var(--accent-tint)"/>
+          <rect x="32" y="268" width="248" height="200" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
+          <line x1="32" y1="312" x2="280" y2="312" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="42" y="275" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="62" y="284" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="42" y="302" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">ORDER</text>
+          <text x="44" y="326" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+          <text x="56" y="326" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+          <text x="268" y="326" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="44" y="344" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">→</text>
+          <text x="56" y="344" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">userId</text>
+          <text x="268" y="344" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="44" y="362" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="362" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">idempotencyKey</text>
+          <text x="268" y="362" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="44" y="380" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="380" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">requestFingerprint</text>
+          <text x="268" y="380" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="44" y="398" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="398" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">status</text>
+          <text x="268" y="398" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="44" y="416" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="416" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">currency</text>
+          <text x="268" y="416" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="44" y="434" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="434" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">totalMinor</text>
+          <text x="268" y="434" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+          <text x="44" y="452" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="56" y="452" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt</text>
+          <text x="268" y="452" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="364" y="300" width="224" height="128" rx="6" fill="var(--paper)"/>
+          <rect x="364" y="300" width="224" height="44" rx="6" fill="var(--paper-2)"/>
+          <rect x="364" y="338" width="224" height="6" fill="var(--paper-2)"/>
+          <rect x="364" y="300" width="224" height="128" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+          <line x1="364" y1="344" x2="588" y2="344" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="374" y="307" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="394" y="316" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="374" y="334" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">ORDER_ITEM</text>
+          <text x="376" y="358" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">→</text>
+          <text x="388" y="358" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">productId</text>
+          <text x="576" y="358" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="376" y="376" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="388" y="376" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">productName</text>
+          <text x="576" y="376" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="376" y="394" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="388" y="394" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">unitPriceMinor</text>
+          <text x="576" y="394" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+          <text x="376" y="412" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="388" y="412" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">quantity</text>
+          <text x="576" y="412" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="696" y="248" width="232" height="200" rx="6" fill="var(--paper)"/>
+          <rect x="696" y="248" width="232" height="44" rx="6" fill="var(--accent-tint)"/>
+          <rect x="696" y="286" width="232" height="6" fill="var(--accent-tint)"/>
+          <rect x="696" y="248" width="232" height="200" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
+          <line x1="696" y1="292" x2="928" y2="292" stroke="var(--rule-solid)" stroke-width="1"/>
+          <rect x="706" y="255" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="726" y="264" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENTITY</text>
+          <text x="706" y="282" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">PRODUCT</text>
+          <text x="708" y="306" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+          <text x="720" y="306" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+          <text x="916" y="306" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId</text>
+          <text x="708" y="324" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="324" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">name</text>
+          <text x="916" y="324" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="708" y="342" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="342" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">description</text>
+          <text x="916" y="342" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="708" y="360" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="360" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">priceMinor</text>
+          <text x="916" y="360" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+          <text x="708" y="378" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="378" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">currency</text>
+          <text x="916" y="378" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+          <text x="708" y="396" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="396" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">stockQuantity</text>
+          <text x="916" y="396" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">int</text>
+          <text x="708" y="414" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="414" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">active</text>
+          <text x="916" y="414" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">boolean</text>
+          <text x="708" y="432" fill="var(--soft)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace"> </text>
+          <text x="720" y="432" fill="var(--ink)" font-size="9" font-weight="400" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt / updatedAt</text>
+          <text x="916" y="432" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="492" x2="928" y2="492" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="513" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="504" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="513" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Core commerce aggregates</text>
+          <rect x="292" y="504" width="18" height="12" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="513" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Supporting / embedded entity</text>
+          <line x1="472" y1="510" x2="490" y2="510" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="498" y="513" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Historical price snapshot</text>
+        </g>
+  </g>
+</svg>
