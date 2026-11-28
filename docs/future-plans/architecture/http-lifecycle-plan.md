@@ -31,22 +31,7 @@ current local development stage.
 
 This is the proposed lifecycle, not behavior implemented by the current servers.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Starting
-    Starting --> Ready: Dependencies meet readiness policy
-    Ready --> Unavailable: Required dependency fails
-    Unavailable --> Ready: Dependency recovers
-    Starting --> Draining: Termination requested
-    Ready --> Draining: SIGTERM or SIGINT
-    Unavailable --> Draining: Termination requested
-    Draining --> Closing: Active HTTP work completes
-    Draining --> ForcedExit: Drain deadline expires
-    Closing --> Stopped: Clients closed
-    Closing --> ForcedExit: Shutdown deadline expires
-    Stopped --> [*]
-    ForcedExit --> [*]
-```
+![HTTP Service Lifecycle States](../../diagrams/future-plans/05-http-lifecycle-states.svg)
 
 1. Define the deployment's probe interval and termination grace period first.
    Keep liveness separate from readiness: a dependency outage should remove

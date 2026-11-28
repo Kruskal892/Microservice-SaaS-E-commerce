@@ -1,0 +1,180 @@
+<svg viewBox="0 0 960 564" width="960" height="564" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="http-lifecycle-states-title http-lifecycle-states-desc">
+  <title id="http-lifecycle-states-title">HTTP Service Lifecycle States</title>
+  <desc id="http-lifecycle-states-desc">State machine governing service startup, readiness, dependency unavailability, graceful HTTP draining on SIGTERM/SIGINT, clean client closure, and forced-exit deadlines.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="563" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">STATE MACHINE · HTTP RUNTIME</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">HTTP Service Lifecycle States</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <path d="M 66,120 L 112,120" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 248,120 L 344,120" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="264" y="98" width="64" height="12" rx="2" fill="var(--paper)"/>
+          <text x="296" y="107" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEPS READY</text>
+        </g>
+        <path d="M 484,108 L 608,108" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="516" y="86" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="546" y="95" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEP FAILS</text>
+        </g>
+        <path d="M 608,132 L 484,132" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="520" y="142" width="52" height="12" rx="2" fill="var(--paper)"/>
+          <text x="546" y="151" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RECOVERS</text>
+        </g>
+        <path d="M 180,148 L 180,264 Q 180,272 188,272 L 344,272" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="218" y="250" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="248" y="259" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TERMINATE</text>
+        </g>
+        <path d="M 414,148 L 414,244" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="434" y="190" width="68" height="12" rx="2" fill="var(--paper)"/>
+          <text x="468" y="199" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SIGTERM/INT</text>
+        </g>
+        <path d="M 680,148 L 680,264 Q 680,272 672,272 L 484,272" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="554" y="250" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="584" y="259" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TERMINATE</text>
+        </g>
+        <path d="M 414,300 L 414,360" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="434" y="324" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="464" y="333" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP DONE</text>
+        </g>
+        <path d="M 484,288 L 600,288 Q 608,288 608,296 L 608,376 Q 608,384 616,384 L 648,384" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="506" y="298" width="80" height="12" rx="2" fill="var(--paper)"/>
+          <text x="546" y="307" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DRAIN TIMEOUT</text>
+        </g>
+        <path d="M 344,388 L 248,388" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="274" y="366" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="296" y="375" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CLOSED</text>
+        </g>
+        <path d="M 484,396 L 648,396" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="530" y="406" width="72" height="12" rx="2" fill="var(--paper)"/>
+          <text x="566" y="415" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SHUTDOWN EXP</text>
+        </g>
+        <path d="M 112,388 L 69,388" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 796,388 L 863,388" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <circle cx="60" cy="120" r="6" fill="var(--ink)"/>
+        <g>
+          <circle cx="60" cy="388" r="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>
+          <circle cx="60" cy="388" r="5" fill="var(--ink)"/>
+        </g>
+        <g>
+          <circle cx="872" cy="388" r="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>
+          <circle cx="872" cy="388" r="5" fill="var(--ink)"/>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="112" y="92" width="136" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="112" y="92" width="136" height="56" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="180" y="114" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Starting</text>
+          <text x="180" y="128" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Init clients</text>
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="344" y="92" width="140" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="344" y="92" width="140" height="56" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="414" y="114" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Ready</text>
+          <text x="414" y="128" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Serving HTTP</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="608" y="92" width="144" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="608" y="92" width="144" height="56" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="680" y="114" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Unavailable</text>
+          <text x="680" y="128" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">503 not ready</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="344" y="244" width="140" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="344" y="244" width="140" height="56" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="414" y="266" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Draining</text>
+          <text x="414" y="280" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Stop new traffic</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="344" y="360" width="140" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="344" y="360" width="140" height="56" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="414" y="382" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Closing</text>
+          <text x="414" y="396" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Close DB/Redis</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="112" y="360" width="136" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="112" y="360" width="136" height="56" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="180" y="382" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Stopped</text>
+          <text x="180" y="396" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Clean exit (0)</text>
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="648" y="360" width="148" height="56" rx="8" fill="var(--paper)"/>
+          <rect x="648" y="360" width="148" height="56" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="722" y="382" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">ForcedExit</text>
+          <text x="722" y="396" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Deadline exceeded</text>
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="456" x2="928" y2="456" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="477" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="468" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="477" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Key operational / fault states</text>
+          <rect x="292" y="468" width="18" height="12" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="477" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Lifecycle state</text>
+          <line x1="472" y1="474" x2="490" y2="474" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="498" y="477" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Deadline forced exit</text>
+        </g>
+  </g>
+</svg>

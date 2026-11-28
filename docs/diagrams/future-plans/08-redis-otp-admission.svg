@@ -1,0 +1,170 @@
+<svg viewBox="0 0 960 508" width="960" height="508" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="redis-otp-admission-title redis-otp-admission-desc">
+  <title id="redis-otp-admission-title">Phase 2: Atomic Redis OTP Admission</title>
+  <desc id="redis-otp-admission-desc">Concurrent-safe OTP admission flow reserving locks and cooldown atomically in Redis, sending email, and finalizing state only for the active reservation.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+    <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="507" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">FLOWCHART · CONCURRENCY PLAN</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Phase 2: Atomic Redis OTP Admission</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+  <g transform="translate(0, 56)">
+        <path d="M 224,92 L 300,92" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 508,92 L 652,92" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="554" y="70" width="52" height="12" rx="2" fill="var(--paper)"/>
+          <text x="580" y="79" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REJECTED</text>
+        </g>
+        <path d="M 404,128 L 404,180" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="422" y="148" width="52" height="12" rx="2" fill="var(--paper)"/>
+          <text x="448" y="157" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RESERVED</text>
+        </g>
+        <path d="M 512,212 L 652,212" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="558" y="190" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="580" y="199" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FAILED</text>
+        </g>
+        <path d="M 404,244 L 404,296" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="422" y="264" width="52" height="12" rx="2" fill="var(--paper)"/>
+          <text x="448" y="273" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ACCEPTED</text>
+        </g>
+        <path d="M 512,328 L 652,328" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <g data-role="arrow-label">
+          <rect x="550" y="306" width="60" height="12" rx="2" fill="var(--paper)"/>
+          <text x="580" y="315" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STORE ERR</text>
+        </g>
+        <path d="M 296,328 L 224,328" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <g data-role="arrow-label">
+          <rect x="238" y="306" width="44" height="12" rx="2" fill="var(--paper)"/>
+          <text x="260" y="315" fill="var(--accent)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STORED</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="36" y="72" width="188" height="40" rx="20" fill="var(--paper)"/>
+          <rect x="36" y="72" width="188" height="40" rx="20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="130" y="96" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Normalized OTP Req</text>
+          
+        </g>
+        <g data-role="node" data-shape="diamond" data-variant="default">
+          <polygon points="404,56 508,92 404,128 300,92" fill="var(--paper)"/>
+          <polygon points="404,56 508,92 404,128 300,92" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
+          <text x="404" y="90" fill="var(--ink)" font-size="11" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Atomic admission</text>
+          <text x="404" y="104" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">locks / cooldown</text>
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="652" y="64" width="264" height="56" rx="6" fill="var(--paper)"/>
+          <rect x="652" y="64" width="264" height="56" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="660" y="70" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="680" y="79" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">400/429</text>
+          <text x="784" y="100" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Restriction Response</text>
+          <text x="784" y="114" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Cooldown or lockout</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="296" y="180" width="216" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="296" y="180" width="216" height="64" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="304" y="186" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="318" y="195" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MAIL</text>
+          <text x="404" y="216" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Render &amp; Send Email</text>
+          <text x="404" y="230" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">SMTP delivery</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="652" y="184" width="264" height="56" rx="6" fill="var(--paper)"/>
+          <rect x="652" y="184" width="264" height="56" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="660" y="190" width="40" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="680" y="199" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RECOVER</text>
+          <text x="784" y="220" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Delivery-Failure Policy</text>
+          <text x="784" y="234" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Preserve newer Redis state</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="296" y="296" width="216" height="64" rx="6" fill="var(--paper)"/>
+          <rect x="296" y="296" width="216" height="64" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <rect x="304" y="302" width="32" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+          <text x="320" y="311" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REDIS</text>
+          <text x="404" y="332" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Finalize OTP State</text>
+          <text x="404" y="346" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Scoped to this reservation</text>
+          
+        </g>
+        <g data-role="node" data-variant="default">
+          <rect x="652" y="300" width="264" height="56" rx="6" fill="var(--paper)"/>
+          <rect x="652" y="300" width="264" height="56" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <rect x="660" y="306" width="28" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+          <text x="674" y="315" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">503</text>
+          <text x="784" y="336" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Partial-Delivery Failure</text>
+          <text x="784" y="350" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Record outcome, return error</text>
+          
+        </g>
+        <g data-role="node" data-variant="focal">
+          <rect x="36" y="304" width="188" height="48" rx="24" fill="var(--paper)"/>
+          <rect x="36" y="304" width="188" height="48" rx="24" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+          <text x="130" y="332" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">200 OTP Sent</text>
+          
+        </g>
+        <g data-role="legend">
+          <line x1="32" y1="400" x2="928" y2="400" stroke="var(--rule)" stroke-width="0.9"/>
+          <text x="32" y="421" fill="var(--soft)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+          <rect x="112" y="412" width="18" height="12" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.3"/>
+          <text x="138" y="421" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Atomic finalization &amp; success</text>
+          <polygon points="301,412 310,418 301,424 292,418" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="318" y="421" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Atomic Redis gate</text>
+          <line x1="472" y1="418" x2="490" y2="418" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+          <text x="498" y="421" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">Failure / recovery path</text>
+        </g>
+  </g>
+</svg>

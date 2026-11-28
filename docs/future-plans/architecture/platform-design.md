@@ -7,19 +7,7 @@ The diagram is a proposed system; it does not describe deployed components.
 
 ## Target system
 
-```mermaid
-flowchart LR
-    Customer["Customer browser"] -.-> Frontend["Next.js storefront<br/>Scaffold and tokens exist; flows planned"]
-    Frontend -.-> Gateway["Extend current gateway<br/>Explicit service routing"]
-    Gateway -.-> Auth["Complete auth<br/>Verification and sessions"]
-    Gateway -.-> Commerce["Commerce owner TBD<br/>Catalog, cart, orders"]
-    Auth -.-> Identity[("Identity-owned data")]
-    Auth -.-> Redis[("Redis<br/>Reliable OTP admission")]
-    Auth -.-> Mail["Activation/recovery email"]
-    Commerce -.-> Data[("Commerce-owned data")]
-    Commerce -.-> Payments["Payment provider TBD"]
-    Commerce -.-> Events["Events if required<br/>Contracts and broker TBD"]
-```
+![Target Platform System](../../diagrams/future-plans/06-target-platform-system.svg)
 
 Dashed arrows describe target interactions. Auth and gateway have current
 implementations, including OTP/account creation and login/JWT cookie issuance;
@@ -33,15 +21,7 @@ arrows above are future integration; the scaffold makes no backend calls.
 
 ## Proposed request pattern
 
-```mermaid
-flowchart LR
-    Route["Route"] --> Validate["Validate explicit inputs"]
-    Validate --> Identity["Verify identity when required"]
-    Identity --> Ownership["Enforce resource ownership"]
-    Ownership --> Business["Business operation"]
-    Business --> Data["Durable persistence"]
-    Data --> Response["Safe public response"]
-```
+![Proposed Request Handling Pattern](../../diagrams/future-plans/07-proposed-request-pattern.svg)
 
 Validate in the receiving service even when the gateway validates. Derive
 ownership from verified credentials, not arbitrary customer IDs. Keep transport

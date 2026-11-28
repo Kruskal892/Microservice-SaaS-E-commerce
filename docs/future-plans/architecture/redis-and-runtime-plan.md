@@ -58,16 +58,7 @@ slower/background senders. Current sending uses native Redis commands and assume
 email finishes within the 60-second cooldown. Real Redis, concurrency, and
 delivery-failure integration checks remain unrun.
 
-```mermaid
-flowchart TD
-    Request["Normalized OTP request"] --> Admit{"Atomic admission<br/>locks, cooldown, counter"}
-    Admit -->|Rejected| Limit["Return restriction response"]
-    Admit -->|Reserved| Send["Render and send email"]
-    Send -->|Accepted| Finalize["Finalize OTP state<br/>Only for this reservation"]
-    Send -->|Failed| Recover["Apply delivery-failure policy<br/>Preserve newer state"]
-    Finalize -->|Stored| Success["Return success"]
-    Finalize -->|Storage failed| Failure["Return failure<br/>Record partial-delivery outcome"]
-```
+![Phase 2: Atomic Redis OTP Admission](../../diagrams/future-plans/08-redis-otp-admission.svg)
 
 SMTP and Redis cannot commit atomically together. Current sending replaces the
 OTP after SMTP acceptance. SMTP failure preserves the old code while consuming
