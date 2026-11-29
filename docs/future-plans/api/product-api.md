@@ -81,30 +81,7 @@ payment success is implied by an order response.
 This illustrates the draft order contract, not a current endpoint. Stock/order
 coordination still needs a transaction or compensation decision.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant API as Future order API
-    participant Data as Commerce persistence
-    Client->>API: POST /v1/orders + Idempotency-Key
-    API->>API: Verify identity and validate review payload
-    API->>Data: Check durable customer/key record
-    alt Same key and matching request already completed
-        Data-->>API: Original order
-        API-->>Client: 200 original order
-    else Key reused for different request
-        API-->>Client: 409 conflict
-    else New submission
-        API->>Data: Reload owned cart, prices, and stock
-        alt Review or stock changed
-            API-->>Client: 409, preserve recoverable cart
-        else Review accepted
-            API->>Data: Coordinate stock and durable order/idempotency write
-            Data-->>API: Persisted order
-            API-->>Client: 201 order, no payment-success claim
-        end
-    end
-```
+![Proposed Order-Submission Flow](../../diagrams/future-plans/02-proposed-order-submission.svg)
 
 ### Proposed error envelope
 

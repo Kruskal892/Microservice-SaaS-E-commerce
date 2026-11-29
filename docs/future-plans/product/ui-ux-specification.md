@@ -49,20 +49,7 @@ No admin console, tenant switcher, or subscription pages are assumed.
 
 ## 2. Core flow
 
-```mermaid
-flowchart TD
-    Browse[Browse catalog] --> Detail[Open product]
-    Detail --> Identity{Signed in?}
-    Identity -->|No| Login[Register or sign in]
-    Login --> Detail
-    Identity -->|Yes| Cart[Add or update cart]
-    Cart --> Review[Review checkout]
-    Review --> Validate{Server revalidation}
-    Validate -->|Price or stock changed| Cart
-    Validate -->|Accepted| Order[Order detail and history]
-    Validate -->|Temporary failure| Retry[Keep cart and retry safely]
-    Retry --> Review
-```
+![Storefront Core Purchase Flow](../../diagrams/future-plans/10-storefront-core-flow.svg)
 
 Payment redirects and failure/confirmation screens depend on the provider and
 order lifecycle. Never label an unverified order as paid or fulfilled.
