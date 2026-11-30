@@ -1,0 +1,209 @@
+<svg viewBox="0 0 960 660" width="960" height="660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="google-oauth-decision-title google-oauth-decision-desc">
+  <title id="google-oauth-decision-title">Google OAuth Account Linking and Onboarding Decision Flow</title>
+  <desc id="google-oauth-decision-desc">Flowchart showing callback email verification gate, oauth_accounts lookup, portal-scoped email auto-linking, new client activation, and new vendor pending-profile onboarding routing.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas frame -->
+  <rect x="0.5" y="0.5" width="959" height="659" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">FLOWCHART · PROPOSED GOOGLE OAUTH</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Callback Account Resolution &amp; Vendor Onboarding Gate</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+
+  <g transform="translate(0, 56)">
+    <!-- Connectors (drawn before shapes, strictly orthogonal) -->
+    <!-- Start -> D1 (Email Verified?) -->
+    <line x1="256" y1="60" x2="256" y2="90" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+    <!-- D1 (No -> right) -> Reject Terminal -->
+    <line x1="340" y1="128" x2="662" y2="128" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="444" y="108" width="96" height="12" rx="2" fill="var(--paper)"/>
+      <text x="492" y="117" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">NO · UNVERIFIED</text>
+    </g>
+
+    <!-- D1 (Yes -> down) -> D2 (OAuth Link Exists?) -->
+    <line x1="256" y1="164" x2="256" y2="206" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="268" y="176" width="32" height="12" rx="2" fill="var(--paper)"/>
+      <text x="284" y="185" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">YES</text>
+    </g>
+
+    <!-- D2 (Yes -> right) -> Load Linked Account -->
+    <line x1="348" y1="244" x2="542" y2="244" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+    <g data-role="arrow-label">
+      <rect x="396" y="224" width="96" height="12" rx="2" fill="var(--paper)"/>
+      <text x="444" y="233" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">YES · SUB FOUND</text>
+    </g>
+
+    <!-- D2 (No -> down) -> D3 (Email Match in Portal?) -->
+    <line x1="256" y1="280" x2="256" y2="322" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="268" y="292" width="28" height="12" rx="2" fill="var(--paper)"/>
+      <text x="282" y="301" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">NO</text>
+    </g>
+
+    <!-- D3 (Yes -> right) -> Auto-Link Existing Account -->
+    <line x1="348" y1="360" x2="542" y2="360" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="396" y="340" width="96" height="12" rx="2" fill="var(--paper)"/>
+      <text x="444" y="349" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">YES · EMAIL MATCH</text>
+    </g>
+
+    <!-- D3 (No -> down) -> Provision New Account (split by portal) -->
+    <line x1="256" y1="396" x2="256" y2="438" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="268" y="408" width="84" height="12" rx="2" fill="var(--paper)"/>
+      <text x="310" y="417" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">NO · NEW ACCOUNT</text>
+    </g>
+
+    <!-- Load Linked Account -> Final Session & Route (outer route, bottom port y=476) -->
+    <path d="M 744,244 H 824 Q 832,244 832,252 V 468 Q 832,476 824,476 H 750" fill="none" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#arrow-accent)"/>
+
+    <!-- Auto-Link Existing -> Final Session & Route (inner route, top port y=452) -->
+    <path d="M 744,360 H 788 Q 796,360 796,368 V 444 Q 796,452 788,452 H 750" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+    <!-- Provision New Account -> Final Session & Route -->
+    <line x1="428" y1="464" x2="542" y2="464" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="444" y="444" width="84" height="12" rx="2" fill="var(--paper)"/>
+      <text x="486" y="453" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">LINK + CREATE</text>
+    </g>
+
+    <!-- Final Session & Route -> Bottom Terminals -->
+    <!-- Branch A: Client or ACTIVE Vendor -> Redirect / -->
+    <path d="M 596,496 V 520 Q 596,528 588,528 H 264 Q 256,528 256,536 V 546" fill="none" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <g data-role="arrow-label">
+      <rect x="336" y="508" width="164" height="12" rx="2" fill="var(--paper)"/>
+      <text x="418" y="517" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">CLIENT OR ACTIVE VENDOR</text>
+    </g>
+
+    <!-- Branch B: PENDING_PROFILE Vendor -> Redirect /onboarding -->
+    <line x1="684" y1="496" x2="684" y2="546" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="696" y="512" width="144" height="12" rx="2" fill="var(--paper)"/>
+      <text x="768" y="521" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">VENDOR PENDING_PROFILE</text>
+    </g>
+
+    <!-- Shapes (drawn on top of connectors) -->
+    <!-- Start Oval -->
+    <g data-role="node" data-variant="input">
+      <rect x="116" y="20" width="280" height="40" rx="20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.2"/>
+      <text x="256" y="44" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Verified Google ID Token (sub, email, portal)</text>
+    </g>
+
+    <!-- Diamond 1: email_verified === true? -->
+    <g data-role="node" data-variant="focal">
+      <polygon points="256,92 340,128 256,164 172,128" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="256" y="125" fill="var(--accent)" font-size="10.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">email_verified</text>
+      <text x="256" y="139" fill="var(--accent)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">=== true?</text>
+    </g>
+
+    <!-- Reject Terminal Oval -->
+    <g data-role="node" data-variant="default">
+      <rect x="664" y="108" width="248" height="40" rx="20" fill="var(--paper)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="788" y="126" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">302 /login?auth_error=email_unverified</text>
+      <text x="788" y="139" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">No account link or session cookie</text>
+    </g>
+
+    <!-- Diamond 2: Existing oauth_accounts link? -->
+    <g data-role="node" data-variant="default">
+      <polygon points="256,208 348,244 256,280 164,244" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="256" y="241" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">oauth_accounts</text>
+      <text x="256" y="255" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">(sub, portal)?</text>
+    </g>
+
+    <!-- Step A: Load linked user/seller -->
+    <g data-role="node" data-variant="default">
+      <rect x="544" y="216" width="200" height="56" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="644" y="240" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Load Linked Account</text>
+      <text x="644" y="256" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">users or sellers by FK</text>
+    </g>
+
+    <!-- Diamond 3: Existing email in portal collection? -->
+    <g data-role="node" data-variant="default">
+      <polygon points="256,324 348,360 256,396 164,360" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="256" y="357" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Email exists in</text>
+      <text x="256" y="371" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">portal collection?</text>
+    </g>
+
+    <!-- Step B: Auto-link to existing account -->
+    <g data-role="node" data-variant="default">
+      <rect x="544" y="332" width="200" height="56" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="644" y="356" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Auto-Link Google Identity</text>
+      <text x="644" y="372" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Insert oauth_accounts row</text>
+    </g>
+
+    <!-- Step C: Provision New Account -->
+    <g data-role="node" data-variant="default">
+      <rect x="84" y="440" width="344" height="52" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="256" y="462" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Create New Portal Account + oauth_accounts</text>
+      <text x="256" y="478" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Client: active user · Vendor: PENDING_PROFILE</text>
+    </g>
+
+    <!-- Step D: Issue Portal-Isolated JWT Cookies (Focal) -->
+    <g data-role="node" data-variant="focal">
+      <rect x="544" y="436" width="204" height="60" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="646" y="460" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Sign Portal JWT Cookies</text>
+      <text x="646" y="476" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Client: access_token (15m)</text>
+      <text x="646" y="488" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Vendor: seller_access_token</text>
+    </g>
+
+    <!-- Terminal 1: Active Redirect -->
+    <g data-role="node" data-variant="input">
+      <rect x="116" y="548" width="280" height="40" rx="20" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="256" y="566" fill="var(--accent)" font-size="11" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">302 Portal Home (/ or safe returnTo)</text>
+      <text x="256" y="579" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Client :3000 or Active Vendor :3001</text>
+    </g>
+
+    <!-- Terminal 2: Vendor Onboarding Redirect -->
+    <g data-role="node" data-variant="input">
+      <rect x="544" y="548" width="280" height="40" rx="20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.2"/>
+      <text x="684" y="566" fill="var(--ink)" font-size="11" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">302 Vendor /onboarding</text>
+      <text x="684" y="579" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Complete phone, country &amp; shopName</text>
+    </g>
+  </g>
+</svg>
