@@ -9,9 +9,23 @@ import router from './routes/auth.router';
 const swaggerDoc = require('./swagger-output.json');
 const app = express();
 
+function parseAllowedOrigins(raw?: string): string[] {
+  const value = raw?.trim() || 'http://localhost:3000,http://localhost:3001';
+  const origins = value
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  if (origins.includes('*')) {
+    throw new Error(
+      'CORS_ALLOWED_ORIGINS must not contain "*" when credentials are enabled',
+    );
+  }
+  return origins;
+}
+
 app.use(
   cors({
-    origin: ['http://localhost:3000'],
+    origin: parseAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS),
     allowedHeaders: ['Authorization', 'Content-Type'],
     credentials: true,
   }),

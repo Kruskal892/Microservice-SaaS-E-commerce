@@ -2,7 +2,7 @@
 
 [Google OAuth hub](README.md) · [Architecture & Security](architecture-and-security.md) · [Database design](database-design.md) · [API & Frontend spec](api-and-frontend-spec.md)
 
-**Status:** Proposed execution plan (pending approval). **Created:** 2026-11-30.
+**Status:** In progress — Phases 0–4 (Client Google OAuth + shared backend foundation, Prisma schema/indexes, CORS/cookies, Swagger, and current docs/diagrams) implemented on **2026-12-02**; Phase 5 (Vendor Seller Center endpoints, `isSellerAuthenticated`, and `/onboarding` UI) and automated test/live verification remain. **Created:** 2026-11-30.
 
 ---
 

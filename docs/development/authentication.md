@@ -2,22 +2,28 @@
 
 [Documentation hub](../README.md) · [Registration & verification sequence diagrams](../architecture/request-flows.md#registration-and-otp-delivery)
 
-**Status:** Source implementation, not a verified live integration.
+**Status:** Source implementation; Prisma schema/indexes synced to development MongoDB, runtime browser/API integration unverified.
 **Auth backend and client reviewed:** 2026-11-06.
 **Backend recovery updated:** 2026-11-08.
 **Refresh and shared authentication middleware updated:** 2026-11-10.
 **Current-user query, header, and profile updated:** 2026-11-11.
+**Client Google OAuth 2.0 + PKCE, logout, env cookies, and role guard updated:** 2026-12-02.
 
 New to backend authentication? Start with the [session walkthrough](session-flow.md).
 
 The Next.js client includes `/login` and `/sign-up` forms with a shared
-`AuthCard`, shared `Input type="password"` eye/eye-off controls, and React Hook Form + Zod
+`AuthCard`, live **Continue with Google** sign-in (`GoogleButton`), shared
+`Input type="password"` eye/eye-off controls, and React Hook Form + Zod
 validation (`loginSchema`, `signUpSchema`, `otpCodeSchema`, and `verifyOtpSchema`).
 Login posts `{ email, password }` through `loginMutation` with cookies enabled,
 shows a local server error on failure, and navigates to `/` on success. Its
 remember-me checkbox does not change the request or fixed cookie lifetime.
 The loading indicator includes mutation pending state, server errors clear on
 submission, and success invalidates the shared current-user query before navigation.
+Both `/login` and `/sign-up` also initiate Google OAuth 2.0 + PKCE via full-page
+navigation (`window.location.assign(getGoogleAuthUrl())`), map returned
+`?auth_error=<code>` query parameters to fixed accessible `role="alert"` copy
+via `getOAuthErrorMessage`, and clean the URL query string with `router.replace`.
 Sign-up collects name, email, password,
 and password confirmation, posts validated details to `/api/user-registration`
 via `registrationMutation`, and opens the `OtpInput` verification view on
@@ -31,12 +37,12 @@ Resend reuses `/api/user-registration` with the submitted registration snapshot.
 Success starts a 60-second wall-clock countdown and clears the entered code;
 failure preserves it and shows a separate resend error. Server restriction metadata
 resynchronizes the countdown, including another tab's cooldown or lockout.
-Neither form logs credentials, Google
-sign-in is disabled. The forgot-password link opens the connected recovery flow:
+Neither form logs credentials. The forgot-password link opens the connected recovery flow:
 request an email code, verify it, enter and confirm a new password, then return to
 sign-in from the success message. Requests have mutation pending guards, resend
 cooldowns, server error feedback, and recovery after uncertain delivery.
-The header and `/profile` obtain public account data from `GET /api/logged-in-user`;
+The header and `/profile` obtain public account data (`id`, `email`, `name`,
+`avatarUrl`) from `GET /api/logged-in-user`;
 Axios sends HttpOnly cookies and coordinates refresh. Use the
 [client README](../../apps/client/README.md) for frontend setup. The Seller Center
 app (`apps/vendor`) also provides a merchant `/login` route with its own Seller
@@ -85,44 +91,64 @@ The database's unique email index prevents concurrent duplicate accounts; a
 duplicate-key error becomes the existing-user validation response. A Redis cleanup
 failure after account creation is logged without changing the successful response.
 
-## Current login and cookie issuance
+## Current login, logout, and cookie issuance
 
 `POST /api/login` is routed to `loginUser`. It checks email/password presence,
-queries the supplied email exactly, rejects a missing password hash, and uses
-`bcrypt.compare` before signing JWTs. It does not normalize email or perform
-string/length validation. An unknown user currently returns 400; a missing hash
-or incorrect password returns 401. These responses differ rather than presenting
-one generic credentials failure. See the [login contract](../reference/api.md#login-and-jwt-cookies).
+trims and lowercases the submitted email, rejects accounts without a stored
+password hash (including Google-only accounts), and uses `bcrypt.compare` before
+signing JWTs. An unknown user currently returns 400; a missing hash or incorrect
+password returns 401. See the [login contract](../reference/api.md#login-and-jwt-cookies).
 
 Both tokens contain `{ id: user.id, role: 'user' }`. The access JWT is signed
 with `JWT_ACCESS_TOKEN_SECRET` for 15 minutes; the refresh JWT uses
-`JWT_REFRESH_TOKEN_SECRET` for 7 days. Set both secrets locally: `as string`
-assertions are not runtime validation. Missing signing secrets reach the generic
-500 error response.
+`JWT_REFRESH_TOKEN_SECRET` for 7 days.
 
 [setCookies.ts](../../apps/auth-service/src/utils/cookies/setCookies.ts) sets
-`access_token` and `refresh_token` with `httpOnly: true`, `secure: true`,
-`sameSite: 'none'`, and a 7-day `maxAge` for both. The access JWT still expires
-after 15 minutes even while its cookie is retained. The 200 body contains only
-the login message and `{ id, email, name }`; it excludes tokens and password hash.
-No session record or refresh-token state is persisted.
+portal-isolated `HttpOnly` cookies (`access_token` / `refresh_token` for Client;
+`seller_access_token` / `seller_refresh_token` for Vendor) using
+environment-driven `COOKIE_SECURE` (default `NODE_ENV === 'production'`) and
+`COOKIE_SAME_SITE` (default `secure ? 'none' : 'lax'`), aligning `maxAge` to
+JWT lifetimes (15 minutes for access, 7 days for refresh). `POST /api/logout`
+clears the client cookies with matching options and `Cache-Control: no-store`.
 
-Cookie writing uses Express `res.cookie`. Auth mounts `cookieParser()` after
-JSON parsing and before the router so refresh can read incoming cookies. The
-gateway forwards the Cookie header without parsing it. Browser callers need
-credentials enabled, and the hard-coded Secure policy needs verification in
-the intended HTTPS/browser deployment.
+## Google OAuth 2.0 + PKCE (Client)
+
+Sources: [google-oauth.ts](../../apps/auth-service/src/utils/google-oauth.ts),
+[oauth.controller.ts](../../apps/auth-service/src/controller/oauth.controller.ts),
+and [request flows](../architecture/request-flows.md#google-oauth-20--pkce-client-flow).
+
+1. **Initiation (`GET /api/auth/google?portal=client&returnTo=/`):** Validates
+   `portal` (`client` \| `vendor`) and strict relative `returnTo` paths.
+   Generates 256-bit `state`, PKCE `S256` `codeVerifier`/`codeChallenge`, OIDC
+   `nonce`, and `browserBindToken`. Writes the handshake JSON to Redis under
+   `oauth:state:<sha256(state)>` (`EX 300 NX`), sets the transient
+   `oauth_state_bind` `HttpOnly` cookie (`SameSite=Lax`,
+   `Path=/api/auth/google/callback`, 5m TTL), and redirects `302` to Google
+   (`scope=openid email profile`, `prompt=select_account`).
+2. **Callback (`GET /api/auth/google/callback`):** Sets `Cache-Control: no-store`
+   and immediately clears `oauth_state_bind`. Atomically consumes Redis state
+   with a Lua `GET` + `DEL` script (preventing callback replay), checks
+   `oauth_state_bind` with `crypto.timingSafeEqual` (preventing login CSRF),
+   exchanges `code` + `codeVerifier` via `google-auth-library` (8s timeout), and
+   verifies the Google `id_token` JWKS signature, `iss`, `aud`, `nonce`, and
+   `email_verified === true`.
+3. **Account resolution (`resolveGoogleAccount`):** Looks up `oauth_accounts` by
+   `(GOOGLE, sub, portal)`, auto-links verified emails to existing portal
+   accounts without overwriting existing bcrypt passwords, or creates a new
+   account + nested `oauth_accounts` link with single-retry `P2002` concurrency
+   recovery. Issues isolated JWT cookies and redirects `302` to the portal, or
+   to `/login?auth_error=<fixed_code>` on error.
 
 ## Access-token refresh
 
 `POST /api/refresh-token` reads only `req.cookies.refresh_token`; it has no
 request-body or Authorization-header fallback. The handler verifies the token
-with `JWT_REFRESH_TOKEN_SECRET`, requires truthy `id` and `role` claims, and
-looks up the user by ID. It signs a new 15-minute access JWT using the decoded
-claims and `JWT_ACCESS_TOKEN_SECRET`, then sets only `access_token`.
+with `JWT_REFRESH_TOKEN_SECRET`, strictly requires `decoded.role === 'user'` and
+a truthy `id`, and looks up the user by ID. It signs a new 15-minute access JWT
+(`role: 'user'`) and sets `access_token` with a 15-minute `maxAge`.
 HTTP 201 returns `{ "message": "Access token refreshed successfully", "success": true }`.
 The refresh cookie/token is unchanged, so its original seven-day JWT expiry is
-not extended. The replacement access cookie retains the helper's seven-day maxAge.
+not extended.
 
 Missing tokens, invalid claims, and deleted users raise `AuthError` (401).
 `JsonWebTokenError`, including its expired/not-yet-active subclasses, is converted
@@ -147,16 +173,17 @@ existing refresh JWTs. See the [API contract](../reference/api.md#access-token-r
 through `@packages/middleware` and the shared aggregate barrel. It prefers
 `req.cookies.access_token`, then reads the second space-separated Authorization
 header segment (normally `Bearer <token>`; the scheme itself is not validated).
-It verifies with `JWT_ACCESS_TOKEN_SECRET`, requires truthy `id`/`role` claims,
-looks up `users` by ID, assigns the result to `req.user`, and calls `next()`.
-It does not enforce roles or project the user record into a public response.
+It verifies with `JWT_ACCESS_TOKEN_SECRET`, strictly requires `decoded.role === 'user'`
+and a truthy `id`, looks up `users` by ID, assigns the result to `req.user`, and
+calls `next()`.
 
-Missing/invalid/expired/not-yet-active tokens or deleted users return 401 directly
-as `{ "message": "Unauthorized: ..." }`, without the shared `status` field.
-Unexpected database/configuration errors pass to `next(error)` so the application
-can return a server error. Consumers must mount cookie parsing for cookie input
-and shared error handling after routes. `GET /api/logged-in-user` mounts this
-middleware, then returns only `{ id, email, name }` with HTTP 200 and no-store.
+Missing/invalid/expired/not-yet-active tokens, seller-role tokens, or deleted
+users return 401 directly as `{ "message": "Unauthorized: ..." }`, without the
+shared `status` field. Unexpected database/configuration errors pass to
+`next(error)` so the application can return a server error. Consumers must mount
+cookie parsing for cookie input and shared error handling after routes.
+`GET /api/logged-in-user` mounts this middleware, then returns
+`{ id, email, name, avatarUrl }` with HTTP 200 and `Cache-Control: no-store`.
 The header, mobile menu, and profile share a five-minute TanStack cache; login
 invalidates it. This UI cache does not authorize other backend operations.
 
@@ -208,24 +235,26 @@ documents the greeting and excludes the Swagger UI/JSON routes.
 Commit the generated JSON, restart auth, and reload `/api-docs`. Cookie headers
 and detailed error/validation contracts remain outside the generated schemas.
 
-## OTP storage contract
+## Redis storage contract
 
 The [ioredis client](../../packages/libs/redis/index.ts) is a direct module-level
-instance. [auth.helper.ts](../../apps/auth-service/src/utils/auth.helper.ts) owns
-the following keys. All recovery endpoints normalize email. Registration uses the
-original OTP keys; recovery shares restriction keys and uses separate code/attempt keys:
+instance. [auth.helper.ts](../../apps/auth-service/src/utils/auth.helper.ts),
+[password-reset.ts](../../apps/auth-service/src/utils/password-reset.ts), and
+[google-oauth.ts](../../apps/auth-service/src/utils/google-oauth.ts) own the
+following keys:
 
-| Key                                   | Value / expiry                                   | Current use                                                       |
-| ------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
-| `otp_lock:<email>`                    | `'locked'`, 1,800 seconds                        | Written on 3rd failed OTP verification attempt; blocks new OTP    |
-| `otp_spam_lock:<email>`               | `'locked'`, 3,600 seconds                        | Set during OTP requests when counter is already at least 2        |
-| `otp_request_count:<email>`           | Integer string, 3,600 seconds                    | `INCR` counter; expiry refreshed on each counted request          |
-| `otp_cooldown:<email>`                | `'true'`; 60 seconds                             | Acquired with `SET NX` before SMTP; refreshed after code storage  |
-| `otp:<email>`                         | Four-digit string, 300 seconds                   | Generated with `crypto.randomInt(1000, 10000)`; deleted on verify |
-| `otp_attempts:<email>`                | Integer string, 300 seconds                      | Failed verification attempts counter; deleted on verify/lock      |
-| `password_reset_otp:<email>`          | Four-digit string, 300 seconds                   | Recovery code only                                                |
-| `password_reset_otp_attempts:<email>` | Integer string, 300 seconds                      | Atomic recovery failed-attempt counter                            |
-| `password_reset_grant:<email>`        | Account/password-bound token digest; 300 seconds | Single-use reset grant                                            |
+| Key                                   | Value / expiry                                           | Current use                                                        |
+| ------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| `otp_lock:<email>`                    | `'locked'`, 1,800 seconds                                | Written on 3rd failed OTP verification attempt; blocks new OTP     |
+| `otp_spam_lock:<email>`               | `'locked'`, 3,600 seconds                                | Set during OTP requests when counter is already at least 2         |
+| `otp_request_count:<email>`           | Integer string, 3,600 seconds                            | `INCR` counter; expiry refreshed on each counted request           |
+| `otp_cooldown:<email>`                | `'true'`; 60 seconds                                     | Acquired with `SET NX` before SMTP; refreshed after code storage   |
+| `otp:<email>`                         | Four-digit string, 300 seconds                           | Generated with `crypto.randomInt(1000, 10000)`; deleted on verify  |
+| `otp_attempts:<email>`                | Integer string, 300 seconds                              | Failed verification attempts counter; deleted on verify/lock       |
+| `password_reset_otp:<email>`          | Four-digit string, 300 seconds                           | Recovery code only                                                 |
+| `password_reset_otp_attempts:<email>` | Integer string, 300 seconds                              | Atomic recovery failed-attempt counter                             |
+| `password_reset_grant:<email>`        | Account/password-bound token digest; 300 seconds         | Single-use reset grant                                             |
+| `oauth:state:<sha256(state)>`         | JSON `{ portal, returnTo, codeVerifier, nonce, bindHash, createdAt }`; 300 seconds | Single-use Google OAuth PKCE/CSRF handshake (`SET EX NX`, Lua `GET`+`DEL`) |
 
 `checkOtpRestrictions` checks Redis readiness and lock → spam lock → cooldown.
 `SET NX` acquires the cooldown atomically so concurrent clicks cannot both proceed.

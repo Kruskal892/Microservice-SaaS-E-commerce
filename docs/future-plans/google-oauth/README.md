@@ -2,7 +2,7 @@
 
 [Documentation hub](../../README.md) · [Future plans](../README.md) · [Current authentication](../../development/authentication.md)
 
-**Status:** Proposed design package (ready for engineering review; not yet implemented in source). **Created:** 2026-11-30.
+**Status:** Partially implemented — Client Google OAuth 2.0 + PKCE, shared Prisma schema (`users`, `sellers`, `oauth_accounts`, `images`), multi-origin CORS, env-aware cookies, and `role === 'user'` enforcement shipped on **2026-12-02** (see [current request flows](../../architecture/request-flows.md#google-oauth-20--pkce-client-flow) and [API reference](../../reference/api.md#google-oauth-20--pkce)). Vendor Seller Center endpoints (`isSellerAuthenticated`, `/api/seller/*`) and `/onboarding` UI remain pending. **Created:** 2026-11-30.
 
 This folder contains the complete architecture, security model, database schema, API contracts, frontend UX specifications, operator setup guide, SVG diagrams, and phased implementation plan to enable **Continue with Google** authentication for both:
 

@@ -2,12 +2,17 @@ import express, { Router } from 'express';
 import {
   userForgotPassword,
   loginUser,
+  logoutUser,
   resetUserPassword,
   userRegistration,
   userVerification,
   refreshToken,
   getLoggedInUser,
 } from '../controller/auth.controller';
+import {
+  googleAuthCallback,
+  startGoogleAuth,
+} from '../controller/oauth.controller';
 import { verifyForgotPasswordOtp } from '../utils/auth.helper';
 import { isAuthenticated } from '@packages/middleware';
 
@@ -127,14 +132,67 @@ router.post(
 );
 
 router.get(
+  '/auth/google',
+  /* #swagger.auto = false
+     #swagger.tags = ['Authentication']
+     #swagger.summary = 'Start Google OAuth 2.0 + PKCE sign-in'
+     #swagger.description = 'Validates the requested portal (client or vendor) and optional safe relative returnTo path, generates PKCE (S256), CSRF state, OIDC nonce, and a transient HttpOnly oauth_state_bind cookie, stores the handshake in Redis for 5 minutes, and redirects to Google.'
+     #swagger.parameters['portal'] = {
+       in: 'query', required: true, type: 'string', description: 'Target portal: client or vendor'
+     }
+     #swagger.parameters['returnTo'] = {
+       in: 'query', required: false, type: 'string', description: 'Safe relative path to redirect to after sign-in (defaults to /)'
+     }
+     #swagger.responses[302] = {
+       description: 'Redirects to Google OAuth consent screen, or back to portal /login?auth_error=oauth_unavailable when OAuth/Redis is unavailable.'
+     }
+     #swagger.responses[400] = {
+       description: 'Missing or invalid portal parameter.',
+       schema: { status: 'error', message: 'Invalid authentication portal' }
+     }
+  */
+  startGoogleAuth,
+);
+
+router.get(
+  '/auth/google/callback',
+  /* #swagger.auto = false
+     #swagger.tags = ['Authentication']
+     #swagger.summary = 'Handle Google OAuth 2.0 callback'
+     #swagger.description = 'Clears oauth_state_bind, atomically consumes single-use Redis state, verifies browser binding cookie, exchanges the authorization code with PKCE verifier, verifies Google ID token signature, nonce, and email_verified=true, links or provisions the portal account, sets isolated HttpOnly JWT cookies, and redirects to the portal.'
+     #swagger.parameters['code'] = { in: 'query', required: false, type: 'string' }
+     #swagger.parameters['state'] = { in: 'query', required: false, type: 'string' }
+     #swagger.parameters['error'] = { in: 'query', required: false, type: 'string' }
+     #swagger.responses[302] = {
+       description: 'Redirects to the portal destination with session cookies set, or to /login?auth_error=<code> on error.'
+     }
+  */
+  googleAuthCallback,
+);
+
+router.post(
+  '/logout',
+  /* #swagger.auto = false
+     #swagger.tags = ['Authentication']
+     #swagger.summary = 'Clear client authentication cookies'
+     #swagger.description = 'Clears access_token and refresh_token cookies using matching cookie attributes.'
+     #swagger.responses[200] = {
+       description: 'Client session cookies cleared.',
+       schema: { success: true }
+     }
+  */
+  logoutUser,
+);
+
+router.get(
   '/logged-in-user',
   /* #swagger.auto = false
      #swagger.tags = ['Authentication']
      #swagger.summary = 'Get the authenticated user'
-     #swagger.description = 'Requires an access_token cookie or Authorization header token. Shared middleware verifies the access JWT and loads the existing account. Returns only public id, email, and name fields with Cache-Control: no-store. Does not create a session or refresh tokens; the client may call the refresh endpoint after a 401 and retry once.'
+     #swagger.description = 'Requires an access_token cookie or Authorization header token. Shared middleware verifies the access JWT and loads the existing account. Returns only public id, email, name, and avatarUrl fields with Cache-Control: no-store. Does not create a session or refresh tokens; the client may call the refresh endpoint after a 401 and retry once.'
      #swagger.responses[200] = {
        description: 'Authenticated account; no password hash or token values.',
-       schema: { success: true, user: { id: '507f1f77bcf86cd799439011', email: 'customer@example.com', name: 'Example Customer' } }
+       schema: { success: true, user: { id: '507f1f77bcf86cd799439011', email: 'customer@example.com', name: 'Example Customer', avatarUrl: null } }
      }
      #swagger.responses[401] = {
        description: 'Access token missing, invalid, expired, missing claims, or associated account deleted.',

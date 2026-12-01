@@ -3,6 +3,8 @@
 import {
   currentUserQuery,
   getApiErrorMessage,
+  getGoogleAuthUrl,
+  getOAuthErrorMessage,
   loginMutation,
 } from '@/api/auth';
 import { AuthCard } from '@/components';
@@ -18,13 +20,16 @@ import {
 } from '@packages/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-export default function Login() {
+function LoginContent() {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const {
     register,
@@ -34,6 +39,16 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  useEffect(() => {
+    const authError = searchParams.get('auth_error');
+    if (!authError) return;
+    setGoogleError(getOAuthErrorMessage(authError));
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete('auth_error');
+    const query = nextParams.toString();
+    router.replace(query ? `/login?${query}` : '/login');
+  }, [router, searchParams]);
 
   const useLoginMutation = useMutation({
     ...loginMutation,
@@ -53,7 +68,16 @@ export default function Login() {
 
   const onSubmit = (data: LoginFormValues) => {
     setServerError(null);
+    setGoogleError(null);
     useLoginMutation.mutate(data);
+  };
+
+  const handleGoogleSignIn = () => {
+    if (googleLoading) return;
+    setServerError(null);
+    setGoogleError(null);
+    setGoogleLoading(true);
+    window.location.assign(getGoogleAuthUrl());
   };
 
   return (
@@ -66,6 +90,9 @@ export default function Login() {
           Your next find is waiting.
         </>
       }
+      onGoogleSignIn={handleGoogleSignIn}
+      googleLoading={googleLoading}
+      googleError={googleError}
       footer={
         <>
           New to Eshop?{' '}
@@ -154,5 +181,13 @@ export default function Login() {
         )}
       </form>
     </AuthCard>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
   );
 }

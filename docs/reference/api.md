@@ -3,7 +3,7 @@
 [Documentation hub](../README.md) · [Request flow diagrams](../architecture/request-flows.md)
 
 **Status:** Current source contracts; runtime integrations unverified.
-**Reviewed:** 2026-11-11 (current user and client session flow); other contracts retain their source baseline.
+**Reviewed:** 2026-12-02 (Google OAuth 2.0 + PKCE for Client, logout, multi-origin CORS, environment-aware cookies, and `role === 'user'` enforcement).
 
 ## Available routes
 
@@ -15,34 +15,37 @@ The client `/sign-up` form posts validated registration details to
 `${NEXT_PUBLIC_API_URL}/api/user-registration`, opens OTP entry on success, and
 posts `{ name, email, password, otp }` (with lowercase email normalization) to
 `${NEXT_PUBLIC_API_URL}/api/verify-registration` before redirecting to `/login`.
-The client login form posts `{ email, password }` to `/api/login` with
-`withCredentials: true` and redirects to `/` on success. It does not store the
-returned user projection. OTP resend reuses `/api/user-registration` with the
-submitted details after its countdown. Client-side
-schemas and password confirmation are separate from these backend contracts.
+The client `/login` form posts `{ email, password }` to `/api/login` with
+`withCredentials: true` and redirects to `/` on success. Both `/login` and
+`/sign-up` also initiate Google sign-in via full-page navigation to
+`${NEXT_PUBLIC_API_URL}/api/auth/google?portal=client`. OTP resend reuses
+`/api/user-registration` with the submitted details after its countdown.
+Client-side schemas and password confirmation are separate from these backend
+contracts.
 
-| Method | Path                               | Handler            | Source-defined result                                              |
-| ------ | ---------------------------------- | ------------------ | ------------------------------------------------------------------ |
-| GET    | `/gateway-health`                  | Gateway, port 8080 | 200 `{ "message": "Welcome to api-gateway!" }`                     |
-| GET    | `/`                                | Auth, port 6001    | 200 `{ "message": "Hello API" }`                                   |
-| POST   | `/api/user-registration`           | Auth               | Request activation OTP; no account creation                        |
-| POST   | `/api/verify-registration`         | Auth               | Verify OTP, hash password, and create user account                 |
-| POST   | `/api/login`                       | Auth               | Check credentials; issue JWT cookies and return public user fields |
-| POST   | `/api/forgot-password-user`        | Auth               | Send recovery OTP email and store OTP/cooldown state               |
-| POST   | `/api/verify-forgot-password-user` | Auth               | Verify recovery OTP and issue a five-minute single-use reset token |
-| POST   | `/api/reset-password-user`         | Auth               | Consume reset token and conditionally update the verified password |
-| POST   | `/api/refresh-token`               | Auth               | Validate refresh cookie; set access cookie; 201                    |
-| GET    | `/api/logged-in-user`              | Auth + middleware  | Verify access token; 200 public user, no-store; 401 if rejected |
-| GET    | `/api-docs`                        | Auth               | Swagger UI; Express/Swagger may redirect to trailing slash         |
-| GET    | `/docs-json`                       | Auth               | Committed Swagger 2.0 JSON                                         |
+| Method | Path                               | Handler            | Source-defined result                                                        |
+| ------ | ---------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| GET    | `/gateway-health`                  | Gateway, port 8080 | 200 `{ "message": "Welcome to api-gateway!" }`                               |
+| GET    | `/`                                | Auth, port 6001    | 200 `{ "message": "Hello API" }`                                             |
+| POST   | `/api/user-registration`           | Auth               | Request activation OTP; no account creation                                  |
+| POST   | `/api/verify-registration`         | Auth               | Verify OTP, hash password, create verified user (`emailVerified: true`)      |
+| POST   | `/api/login`                       | Auth               | Normalize email, check credentials, issue env-aware JWT cookies              |
+| POST   | `/api/logout`                      | Auth               | Clear client `access_token` and `refresh_token` cookies; 200 `{ success }`   |
+| GET    | `/api/auth/google`                 | Auth               | Validate portal/returnTo, store PKCE/state in Redis, 302 to Google OAuth     |
+| GET    | `/api/auth/google/callback`        | Auth               | Verify state/bind/PKCE/ID token, link or create account, set cookies, 302    |
+| POST   | `/api/forgot-password-user`        | Auth               | Send recovery OTP email and store OTP/cooldown state                         |
+| POST   | `/api/verify-forgot-password-user` | Auth               | Verify recovery OTP and issue a five-minute single-use reset token           |
+| POST   | `/api/reset-password-user`         | Auth               | Consume reset token and conditionally update the verified password           |
+| POST   | `/api/refresh-token`               | Auth               | Validate `role === 'user'` refresh cookie; set 15m access cookie; 201        |
+| GET    | `/api/logged-in-user`              | Auth + middleware  | Verify `role === 'user'` access JWT; 200 public user + `avatarUrl`, no-store |
+| GET    | `/api-docs`                        | Auth               | Swagger UI; Express/Swagger may redirect to trailing slash                   |
+| GET    | `/docs-json`                       | Auth               | Committed Swagger 2.0 JSON                                                   |
 
 Gateway forwards other paths unchanged to `AUTH_SERVICE_URL`, default
-`http://localhost:6001`. Thus gateway `/` serves the auth greeting, and
-gateway `/api/user-registration`, `/api/verify-registration`, and `/api/login`
-forward to auth unchanged, as do `/api/refresh-token` and the three password-recovery routes.
-Unmatched auth paths use Express's default 404.
-Logout and commerce remain unavailable. Shared access-token middleware protects
-current-user lookup; future protected resources still need authentication and authorization.
+`http://localhost:6001`. Thus gateway `/api/auth/google`,
+`/api/auth/google/callback`, `/api/logout`, and all existing auth endpoints
+forward to auth unchanged. Unmatched auth paths use Express's default 404.
+Dedicated seller auth endpoints and commerce routes remain future work.
 
 ## Registration
 
@@ -171,11 +174,12 @@ Send `Content-Type: application/json`:
 }
 ```
 
-The controller checks field truthiness, looks up the supplied email exactly with
-`users.findUnique({ where: { email } })`, and compares the password with
-`bcrypt.compare`. It does not normalize email or enforce input types/lengths.
-Use the email stored at account creation. An absent parsed body can fail during
-destructuring and reach the generic 500 handler rather than field validation.
+The controller checks field truthiness, trims and lowercases the submitted
+email, looks up `users.findUnique({ where: { email: normalizedEmail } })`,
+rejects accounts without a password hash (such as Google-only accounts), and
+compares the password with `bcrypt.compare`. An absent parsed body can still
+fail during destructuring and reach the generic 500 handler rather than field
+validation.
 
 | Condition                                          | Status | Message                            |
 | -------------------------------------------------- | ------ | ---------------------------------- |
@@ -189,8 +193,7 @@ and wrong-password cases currently have different status codes/messages.
 
 On success, two JWTs carry `{ id: user.id, role: 'user' }`. The access token
 expires in 15 minutes and uses `JWT_ACCESS_TOKEN_SECRET`; the refresh token
-expires in 7 days and uses `JWT_REFRESH_TOKEN_SECRET`. Both secrets must be set;
-the TypeScript `as string` assertions do not validate configuration at runtime.
+expires in 7 days and uses `JWT_REFRESH_TOKEN_SECRET`.
 
 HTTP 200 returns public user fields; token values are sent through `Set-Cookie`:
 
@@ -205,20 +208,65 @@ HTTP 200 returns public user fields; token values are sent through `Set-Cookie`:
 }
 ```
 
-| Cookie          | JWT expiry | Cookie settings                                       |
-| --------------- | ---------- | ----------------------------------------------------- |
-| `access_token`  | 15 minutes | `HttpOnly`, `Secure`, `SameSite=None`, 7-day `maxAge` |
-| `refresh_token` | 7 days     | `HttpOnly`, `Secure`, `SameSite=None`, 7-day `maxAge` |
+| Cookie          | JWT expiry | Cookie settings                                                                            |
+| --------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| `access_token`  | 15 minutes | `HttpOnly`, `Path=/`, `Secure` (`COOKIE_SECURE`), `SameSite` (`COOKIE_SAME_SITE`), 15m `maxAge` |
+| `refresh_token` | 7 days     | `HttpOnly`, `Path=/`, `Secure` (`COOKIE_SECURE`), `SameSite` (`COOKIE_SAME_SITE`), 7d `maxAge`  |
 
 The [cookie helper](../../apps/auth-service/src/utils/cookies/setCookies.ts)
-uses the same `604800000` ms lifetime for both cookies. Cookie retention does
-not extend JWT validity. The helper has no development/environment override;
-verify browser cookie acceptance in the intended HTTPS setup. Browser callers
-need credentials enabled, for example `fetch(url, { credentials: 'include' })`.
-The refresh endpoint below verifies the refresh cookie and replaces the access
-cookie. Shared middleware verifies access tokens on `GET /api/logged-in-user`.
-There is no persistent session/refresh-token store, logout, revocation,
-or role lookup; login assigns `role: 'user'`.
+reads `COOKIE_SECURE` (default `NODE_ENV === 'production'`) and
+`COOKIE_SAME_SITE` (default `secure ? 'none' : 'lax'`) and aligns cookie
+`maxAge` to JWT expiry (15m access, 7d refresh). Browser callers need
+credentials enabled, for example `fetch(url, { credentials: 'include' })`.
+
+## Logout
+
+`POST http://localhost:6001/api/logout` (forwarded via gateway).
+
+Clears the client `access_token` and `refresh_token` cookies using the same
+`httpOnly`, `secure`, `sameSite`, and `path` attributes and returns HTTP 200
+with `Cache-Control: no-store`:
+
+```json
+{ "success": true }
+```
+
+Because there is no persisted token revocation store yet, clearing cookies logs
+out the browser session while previously copied JWTs remain valid until expiry.
+
+## Google OAuth 2.0 + PKCE
+
+Sources: [oauth.controller.ts](../../apps/auth-service/src/controller/oauth.controller.ts),
+[google-oauth.ts](../../apps/auth-service/src/utils/google-oauth.ts).
+
+### Start Google sign-in
+
+`GET http://localhost:8080/api/auth/google?portal=client&returnTo=/`
+
+Browser initiates via top-level navigation (`window.location.assign(...)`), not
+XHR/Axios.
+
+| Query parameter | Validation & behavior |
+| --- | --- |
+| `portal` (required) | Must be `'client'` or `'vendor'`; invalid/missing returns HTTP **400** `{ "status": "error", "message": "Invalid authentication portal" }` |
+| `returnTo` (optional) | Must start with `/` (not `//`), contain no backslash or control chars, and resolve to same origin; unsafe values fall back to `'/'` |
+
+Sets `Cache-Control: no-store`, stores `{ portal, returnTo, codeVerifier, nonce, bindHash, createdAt }` in Redis (`oauth:state:<sha256(state)>`, 300s TTL, `NX`), sets the transient `oauth_state_bind` cookie (`HttpOnly`, `SameSite=Lax`, `Path=/api/auth/google/callback`, 5m `maxAge`), and redirects **302** to Google (`scope=openid email profile`, `code_challenge_method=S256`, `prompt=select_account`). When Google OAuth env vars or Redis are unavailable, redirects **302** to `<portalOrigin>/login?auth_error=oauth_unavailable`.
+
+### Google OAuth callback
+
+`GET http://localhost:8080/api/auth/google/callback?code=...&state=...`
+
+Always sets `Cache-Control: no-store` and clears `oauth_state_bind`. Atomically
+consumes Redis state via Lua `GET` + `DEL`, verifies `oauth_state_bind` with
+`crypto.timingSafeEqual`, exchanges `code` + `codeVerifier` via
+`google-auth-library` (8s timeout), verifies the Google `id_token` (`iss`,
+`aud`, `nonce`, and `email_verified === true`), links or provisions the portal
+account, sets portal-isolated `HttpOnly` JWT cookies, and responds **302**:
+
+- **Client success:** Sets `access_token` (15m) + `refresh_token` (7d) with `role: 'user'` and redirects to `${CLIENT_APP_URL}${returnTo}`.
+- **Vendor success:** Sets `seller_access_token` (15m) + `seller_refresh_token` (7d) with `role: 'seller'` and redirects to `${VENDOR_APP_URL}/onboarding` (`PENDING_PROFILE`) or `${VENDOR_APP_URL}${returnTo}` (`ACTIVE`).
+- **Error / cancellation (no session cookies set):** Redirects to `<portalOrigin>/login?auth_error=<code>` using only fixed codes: `oauth_cancelled`, `oauth_state_invalid`, `email_unverified`, `oauth_unavailable`, `oauth_failed`.
 
 ## Access-token refresh
 
@@ -227,9 +275,10 @@ Send the existing `refresh_token` cookie; no JSON body is required. Access token
 and Authorization headers are not accepted as refresh-token input. Browser
 callers must enable credentials and satisfy the configured CORS/cookie policy.
 
-The handler verifies the refresh JWT, requires truthy `id`/`role` claims, checks
-that the user still exists, and signs a new 15-minute access JWT using those
-claims. It sets `access_token` through the existing cookie helper and returns:
+The handler verifies the refresh JWT, strictly requires `decoded.role === 'user'`
+and a truthy `id`, checks that the user still exists, and signs a new 15-minute
+access JWT (`role: 'user'`). It sets `access_token` (15-minute `maxAge`,
+environment-aware `Secure`/`SameSite`) and returns:
 
 ```json
 { "message": "Access token refreshed successfully", "success": true }
@@ -240,27 +289,27 @@ claims. It sets `access_token` through the existing cookie helper and returns:
 | Valid refresh token and existing user           | 201    | Success body above; `access_token` Set-Cookie    |
 | Missing refresh cookie                          | 401    | `Unauthorized: Refresh token is missing`         |
 | Invalid, expired, or not-yet-active JWT         | 401    | `Unauthorized: Invalid or expired refresh token` |
-| Missing truthy ID or role                       | 401    | `Unauthorized: Invalid refresh token`            |
+| Missing `id` or `role !== 'user'`               | 401    | `Unauthorized: Invalid refresh token`            |
 | User no longer exists                           | 401    | `Unauthorized: User not found`                   |
 | Database, JWT configuration, or signing failure | 500    | Generic shared error response                    |
 
-401 responses use `{ "status": "error", "message": "..." }`. The access cookie
-has HttpOnly/Secure/SameSite=None and seven-day retention; its JWT still expires
-after 15 minutes. The refresh cookie and original seven-day JWT expiry are
-unchanged. No token is returned in JSON, and there is no rotation, revocation,
-or logout. The client automatically shares refresh across concurrent failed
-requests and retries each once. Existing refresh JWTs survive password reset.
+401 responses use `{ "status": "error", "message": "..." }`. The refresh cookie
+and original seven-day JWT expiry are unchanged. No token is returned in JSON,
+and there is no refresh rotation or revocation store. The client automatically
+shares refresh across concurrent failed requests and retries each once. Existing
+refresh JWTs survive password reset.
 
 ## Current authenticated user
 
 `GET http://localhost:6001/api/logged-in-user` (also forwarded unchanged by the gateway).
 No body or user ID is accepted. Send the access cookie, or an Authorization
-header token. `isAuthenticated` verifies the access JWT and loads its account.
+header token. `isAuthenticated` verifies the access JWT, enforces
+`decoded.role === 'user'`, and loads its account.
 
 HTTP 200, with `Cache-Control: no-store`:
 
 ```json
-{ "success": true, "user": { "id": "507f1f77bcf86cd799439011", "email": "customer@example.com", "name": "Example Customer" } }
+{ "success": true, "user": { "id": "507f1f77bcf86cd799439011", "email": "customer@example.com", "name": "Example Customer", "avatarUrl": null } }
 ```
 
 Only these public fields are returned; password hashes and tokens are excluded.
@@ -376,11 +425,14 @@ on `/forgot-password`; browser and live Redis, MongoDB, and SMTP behavior remain
 | Identity         | No session/auth middleware; no `trust proxy` setting                              |
 | Failure policy   | Proxy errors forwarded to shared middleware; no explicit retry or 502/504 mapping |
 
-Both services permit credentialed CORS for `http://localhost:3000` and allow
-`Authorization` / `Content-Type` request headers. CORS can finish preflight
-requests before later handlers; it does not authenticate callers. Direct auth
-access has no gateway IP quota. Auth mounts `cookieParser()` after the 16 KB
-JSON parser and before Swagger/routes; the gateway forwards cookies without parsing them.
+Both services read `CORS_ALLOWED_ORIGINS` (defaulting to
+`http://localhost:3000,http://localhost:3001`, rejecting `*`) with
+`credentials: true` and allow `Authorization` / `Content-Type` request headers.
+CORS can finish preflight requests before later handlers; it does not
+authenticate callers. Direct auth access has no gateway IP quota. Auth mounts
+`cookieParser()` after the 16 KB JSON parser and before Swagger/routes; the
+gateway forwards cookies and multi-header `Set-Cookie` / `302` responses without
+parsing them.
 
 ## Errors and unavailable routes
 
@@ -406,8 +458,10 @@ Class definitions are in [technical design](../architecture/technical-design.md#
 ## Swagger coverage
 
 [swagger-output.json](../../apps/auth-service/src/swagger-output.json) declares
-Swagger 2.0, host `localhost:6001`, and documents all seven auth POST routes plus
-the protected current-user GET route.
+Swagger 2.0, host `localhost:6001`, and documents all eight auth POST routes
+(including `POST /api/logout`), the Google OAuth initiation/callback GET routes
+(`GET /api/auth/google`, `GET /api/auth/google/callback`), and the protected
+current-user GET route (`GET /api/logged-in-user`).
 JSON-body routes include required request fields, examples, and 200 responses.
 Refresh documents cookie input, a 201 response, and 401/500 errors.
 Recovery routes describe validation, purpose-specific OTPs, single-use reset authorization,

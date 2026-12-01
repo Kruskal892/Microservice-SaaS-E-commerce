@@ -2,8 +2,9 @@
 
 [Documentation hub](../README.md) · [Future implementation plan](../future-plans/implementation-plan.md)
 
-**Reviewed:** Current-user GET, session-aware header/profile, client refresh,
-and related documentation 2026-11-11; other areas retain their dated snapshots.
+**Reviewed:** Client Google OAuth 2.0 + PKCE, multi-origin CORS, env-aware
+cookies, Prisma `oauth_accounts`/`sellers` schema, logout, diagrams, and docs
+2026-12-02; other areas retain their dated snapshots.
 This inventory reflects source/configuration inspection, not full runtime verification.
 The capability inventory and dated client sections describe the current UI.
 Older dated sections retain historical implementation and validation records;
@@ -14,20 +15,20 @@ their UI details and command results do not verify the current working tree.
 | Area                            | Present in source/configuration                                                                                                                                                                              | Remaining work                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | Workspace                       | Nx/npm, strict TypeScript, shared aliases and project references                                                                                                                                             | Verify relevant targets as code changes                                                                                |
-| Client scaffold                 | Session-aware header/mobile account links, read-only profile, shared current-user query, registration/OTP, login, recovery, home                                                                             | Storefront, localization, browser/E2E checks                                                                           |
-| Vendor scaffold                 | Next.js App Router (`@microservice-eshop/vendor`), shared Tailwind v4 monochrome theme, Seller Center `/login` route (RHF + Zod + TanStack Query/Axios), static overview UI (`/`)                            | Dedicated seller auth endpoints/role separation, seller registration, product catalog CRUD, order fulfillment, payouts |
+| Client scaffold                 | Session-aware header/mobile account links, read-only profile, shared current-user query, registration/OTP, email login, live **Continue with Google** OAuth (`/login`, `/sign-up`, `?auth_error`), recovery, home | Storefront, localization, browser/E2E checks                                                                           |
+| Vendor scaffold                 | Next.js App Router (`@microservice-eshop/vendor`), shared Tailwind v4 monochrome theme, Seller Center `/login` route (RHF + Zod + TanStack Query/Axios), static overview UI (`/`)                            | Dedicated seller auth endpoints, Vendor Google button & `/onboarding`, seller registration, catalog, orders, payouts   |
 | Design tokens                   | Tailwind v4 brand/status and light/dark semantic colors, font/type/spacing/radius scales (`--text-callout`), named breakpoints (`desktop:` 1440px auth split), pre-paint `data-theme` initialization         | Component styling across future storefront screens, font/browser and accessibility verification                        |
 | Shared UI                       | `@packages/ui` native/Radix controls, typed props/refs, shared tokens, overridable Button hover/active classes, Storybook states and play checks                                                             | Run authored play/a11y checks, browser verification, complete Figma draft, adoption checks in additional apps          |
 | Shared assets                   | Repo-wide SVG files and exports in `packages/assets` (all monochrome icons use `currentColor`, plus `GoogleIcon`, `SunIcon`, `MoonIcon`, `EyeIcon`, `EyeOffIcon`), typed SVG declarations, client SVGR rules | Additional-app bundler adoption and production validation                                                              |
-| Gateway                         | Local health, configurable auth proxy, in-memory quota, body limit, timeout, shared errors                                                                                                                   | E2E alignment, production identity/proxy policy, explicit upstream failure mapping                                     |
+| Gateway                         | Local health, env-driven multi-origin CORS (`CORS_ALLOWED_ORIGINS`), configurable auth proxy, in-memory quota, body limit, timeout, shared errors                                                            | E2E alignment, production identity/proxy policy, explicit upstream failure mapping                                     |
 | Registration                    | Validation/normalization, Prisma lookup, SET NX cooldown, INCR request counter, SMTP delivery, resend countdown                                                                                              | Verify bounded send timing, concurrency, and Redis/SMTP failures                                                       |
-| Verification and identity       | Shared registration validation/normalization, OTP validation, post-persistence matching-code cleanup, bcrypt hashing, unique email persistence                                                               | Run regression tests; verify live database indexes and failure handling                                                |
-| Login and JWT cookies           | Login POST, pending/error feedback, user-cache invalidation before redirect; bcrypt comparison, JWT cookies, public user response                                                                            | Remember-me, commerce authorization, rotation/revocation, logout, browser cookie/CSRF verification                     |
-| Refresh and access verification | Protected current-user GET/no-store; cookie parsing, shared refresh Promise, one retry, guest state without public-page redirect                                                                             | Rotation/revocation, live cookie/concurrency verification                                                              |
-| Password recovery               | Recovery OTPs, atomic verification, five-minute single-use reset grants, conditional password update and notification                                                                                        | Existing JWT revocation, account enumeration mitigation, browser and live integration verification                     |
-| Data                            | Prisma 6.19 MongoDB users/images schema (unused imagesId removed), shared client wrapper, active write path                                                                                                  | Verify live connectivity, applied indexes, and seed/migration workflow                                                 |
-| Redis                           | Bounded ioredis client; native sending commands; Lua matching-code cleanup after account creation                                                                                                            | Atomic failed-verification updates, live checks, lifecycle cleanup                                                     |
-| API docs                        | Swagger 2.0 greeting and auth routes, including enabled single-use password reset                                                                                                                            | Cookie headers and complete validation/error contracts; contract-alignment tests                                       |
+| Verification and identity       | Shared registration validation/normalization, OTP validation, post-persistence matching-code cleanup, bcrypt hashing, unique email persistence (`emailVerified: true`)                                       | Run regression tests; verify live failure handling                                                                     |
+| Login, Google OAuth & cookies   | Email login (normalized email), Google OAuth 2.0 + PKCE (`S256`) + Redis state + `oauth_state_bind` CSRF cookie + verified-email auto-linking, env-aware cookies (`COOKIE_SECURE`/`COOKIE_SAME_SITE`, 15m/7d `maxAge`), `POST /api/logout` | Remember-me, Seller auth endpoints & Vendor `/onboarding`, rotation/revocation, live browser OAuth verification        |
+| Refresh and access verification | Protected current-user GET/no-store (`avatarUrl`), `role === 'user'` enforcement in `isAuthenticated` and `refreshToken`, shared refresh Promise, one retry                                                  | `isSellerAuthenticated`, rotation/revocation, live cookie/concurrency verification                                     |
+| Password recovery               | Recovery OTPs, atomic verification, five-minute single-use reset grants, conditional password update and notification (supports `password: null` Google-only accounts)                                       | Existing JWT revocation, account enumeration mitigation, browser and live integration verification                     |
+| Data                            | Prisma 6.19 MongoDB `users`/`oauth_accounts`/`sellers`/`images` schema, compound unique index `(provider, providerAccountId, portal)`, synced to dev MongoDB via `prisma db push`                            | Seed/migration workflow, commerce models                                                                               |
+| Redis                           | Bounded ioredis client; OTP/recovery commands; single-use Google OAuth PKCE state (`oauth:state:<sha256>`, 300s TTL, Lua `GET`+`DEL`)                                                                        | Atomic failed-verification updates, live checks, lifecycle cleanup                                                     |
+| API docs                        | Swagger 2.0 greeting, registration/login/logout, Google OAuth GET endpoints, recovery, and current-user routes                                                                                               | Cookie headers and complete validation/error contracts; contract-alignment tests                                       |
 | Tests                           | Greeting E2E specs, auth service regressions, Node client schema tests, Jest client auth message/retry tests                                                                                                 | Run authored tests; correct gateway E2E; integration/failure-path coverage                                             |
 | Packaging                       | Auth esbuild assets, gateway Webpack, prune targets, auth Dockerfile                                                                                                                                         | Verify generated dependencies, Prisma runtime and image startup                                                        |
 | CI                              | Node 24, npm ci, lint/test/build/typecheck, always-run nx fix-ci                                                                                                                                             | Explicit reliable E2E and delivery pipeline                                                                            |
@@ -76,6 +77,37 @@ their UI details and command results do not verify the current working tree.
 Detailed behavior belongs in [architecture](../architecture/overview.md),
 [request flows](../architecture/request-flows.md),
 [testing](../development/testing.md), and [deployment](deployment.md).
+
+## Client Google OAuth 2.0 + PKCE and documentation refresh: 2026-12-02
+
+- Implemented backend Google OAuth 2.0 Authorization Code + PKCE (`S256`) in
+  `apps/auth-service` (`google-oauth.ts`, `oauth.controller.ts`, `auth.router.ts`)
+  with Redis single-use state (`oauth:state:<sha256>`, 300s TTL, Lua `GET`+`DEL`),
+  `oauth_state_bind` browser-binding cookie (`timingSafeEqual`), `google-auth-library`
+  code exchange & JWKS ID token verification (`iss`, `aud`, `nonce`,
+  `email_verified === true`), and verified-email auto-linking / nested provisioning
+  with `P2002` race recovery.
+- Extended `prisma/schema.prisma` with `oauth_accounts`, `sellers`, enums,
+  `emailVerified`, and `avatarUrl`; pushed collections and MongoDB-safe unique
+  indexes via `npx prisma db push` and regenerated Prisma Client.
+- Upgraded `apps/api-gateway` and `apps/auth-service` to env-driven multi-origin
+  CORS (`CORS_ALLOWED_ORIGINS`), upgraded `setCookies.ts` to environment-aware
+  `COOKIE_SECURE`/`COOKIE_SAME_SITE` and aligned 15m/7d `maxAge`, added
+  `POST /api/logout`, normalized login email lookup, enforced `role === 'user'`
+  in `isAuthenticated` and `refreshToken`, and exposed `avatarUrl` on
+  `GET /api/logged-in-user`.
+- Enabled live **Continue with Google** in `apps/client` (`GoogleButton`,
+  `AuthCard`, `/login`, `/sign-up`, `getGoogleAuthUrl`, `getOAuthErrorMessage`,
+  `<Suspense>` `?auth_error` alert banner and URL cleanup).
+- Added permanent unit tests (`google-oauth.spec.ts`, `oauth.controller.spec.ts`,
+  updated `isAuthenticated.spec.ts`, `auth.controller.spec.ts`, and
+  `apps/client/src/api/auth.test.ts`), regenerated `swagger-output.json`
+  (`npm run auth-docs`), updated current docs, and generated/verified 7 branded
+  SVG diagrams (`self_check.py` + `verify_geometry.py`: 0 findings).
+- Validation boundary: `npm install google-auth-library`, `npx prisma db push`,
+  `npx prisma generate`, `npm run auth-docs`, and diagram self/geometry checks
+  passed. Unit tests, lint, Nx builds, and live browser OAuth verification were
+  not run for this update.
 
 ## Session-aware header and profile: 2026-11-11
 

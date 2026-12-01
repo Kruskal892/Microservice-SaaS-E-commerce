@@ -2,87 +2,111 @@
 
 [Documentation hub](../README.md) · [Source schema](../../prisma/schema.prisma)
 
-**Status:** Declared Prisma/MongoDB schema; live synchronization and persistence
-are unverified. **Reviewed:** 2026-10-25.
+**Status:** Active Prisma/MongoDB schema; synced to the development MongoDB
+instance via `npx prisma db push` and `npx prisma generate`. **Reviewed:** 2026-12-02.
 
 ## Current Prisma schema
 
 The datasource uses MongoDB and `DATABASE_URL`. The generator is
 `prisma-client-js`, consumed by the shared wrapper through `@prisma/client`.
-The schema declares two models, `users` and `images`; catalog, cart, orders,
-sessions, and tenancy have no models yet.
+The schema declares four collections (`users`, `oauth_accounts`, `sellers`, and
+`images`) and three enums (`AuthProvider`, `AuthPortal`, and
+`SellerOnboardingStatus`). Catalog, cart, orders, persisted sessions, and
+tenancy have no models yet.
 
-The Next.js client is a placeholder and token setup. It has no Prisma access,
-cart/order persistence, seeded catalog, browser credential storage, or commerce
-database models. An external HTML prototype does not add these capabilities to
-the repository. See [implementation status](../operations/implementation-status.md).
+The Next.js client (`apps/client`) and Seller Center (`apps/vendor`) have no
+direct Prisma access; all identity reads and writes flow through `auth-service`.
+See [implementation status](../operations/implementation-status.md).
 
 ![Current Prisma Schema](../diagrams/architecture/01-prisma-schema.svg)
 
-Both directions of the avatar association are optional. `images.userId` is the
-relation scalar and is unique, allowing at most one related image per user.
-`users.avatar` and `images.users` are Prisma relation fields, not extra ObjectId
-scalars. The previously required unassociated `imagesId` scalar on `users` has been
-removed from the schema.
+| Model | Declared fields & indexes |
+| --- | --- |
+| `users` | Generated ObjectId; `name`; unique `email`; `emailVerified` (default `false`); optional bcrypt `password` (`null` for Google-only users); optional `avatarUrl`; optional `avatar` (`images`); `following` string array; `oauthAccounts` relation; `createdAt` / `updatedAt` |
+| `oauth_accounts` | Generated ObjectId; `provider` (`AuthProvider`: `GOOGLE`); `providerAccountId` (immutable Google `sub`); `portal` (`AuthPortal`: `CLIENT` \| `VENDOR`); `providerEmail`; optional `userId` / `sellerId` foreign keys (`onDelete: Cascade`); compound unique index `(provider, providerAccountId, portal)`; non-unique indexes on `userId` and `sellerId` |
+| `sellers` | Generated ObjectId; `name`; unique `email`; `emailVerified` (default `false`); optional `password`; optional `phone_number`, `country`, `shopName`; `onboardingStatus` (`SellerOnboardingStatus`: `PENDING_PROFILE` \| `ACTIVE`, default `PENDING_PROFILE`); optional `avatarUrl` / `avatar`; `oauthAccounts` relation; `createdAt` / `updatedAt` |
+| `images` | Generated ObjectId; required `file_id` and `url`; optional unique `userId` and optional unique `sellerId` |
 
-| Model    | Additional declared behavior                                                                                                           |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`  | Generated ObjectId; unique email; optional password; string-array following; createdAt defaults to now; updatedAt maintained by Prisma |
-| `images` | Generated ObjectId; required file_id and url; optional unique userId                                                                   |
+### MongoDB-safe uniqueness rules
+
+- **`oauth_accounts` nullable foreign keys:** `userId` and `sellerId` deliberately
+  use `@index` (not `@unique`) because MongoDB treats `null` as an indexed value
+  and would reject a second row with `sellerId: null` or `userId: null`.
+- **Portal-scoped identity uniqueness:** `@@unique([provider, providerAccountId, portal])`
+  uses three required non-null fields so one Google `sub` can link independently
+  to at most one Client `users` record and at most one Vendor `sellers` record.
+- **Google profile photos:** External Google picture URLs are stored in
+  `users.avatarUrl` / `sellers.avatarUrl`, keeping the `images` collection
+  reserved for uploaded media with a `file_id`. When creating `oauth_accounts` or
+  `images` rows, omit the unused portal foreign key (`undefined`) rather than
+  writing explicit `null`.
 
 ## Current reads, writes, and transient state
 
-Registration (`POST /api/user-registration`) queries
-`users.findUnique({ where: { email } })` using a trimmed, lowercased email to
-reject duplicates. It does not write to the database.
+### Email / OTP registration and password login
 
-Registration verification (`POST /api/verify-registration`) reuses registration
-validation and email normalization, performs an existing-user lookup, validates
-the OTP in Redis, hashes the password with bcrypt (10 rounds),
-and persists the new record via:
+- **Registration (`POST /api/user-registration`):** Queries
+  `users.findUnique({ where: { email } })` using a trimmed, lowercased email to
+  reject duplicates. Does not write to MongoDB.
+- **Verification (`POST /api/verify-registration`):** Reuses registration
+  validation and lowercase email normalization, validates the Redis OTP, hashes
+  the password with bcrypt (cost 10), and persists the user with
+  `emailVerified: true`:
 
-```ts
-await prisma.users.create({
-  data: { name, email, password: hashedPassword },
-});
-```
+  ```ts
+  await prisma.users.create({
+    data: { name, email, password: hashedPassword, emailVerified: true },
+  });
+  ```
 
-Matching OTP/attempt keys are consumed after the user write; hashing/database
-failures preserve the code until expiry. Concurrent duplicate writes are mapped
-to the existing-user error through Prisma's `P2002` code. This relies on the email
-unique index being applied to the database; its live state has not been verified.
+  Matching OTP/attempt keys are consumed atomically after persistence. Concurrent
+  duplicate writes map Prisma `P2002` to the existing-user validation error.
+- **Login (`POST /api/login`):** Normalizes the submitted email (trim +
+  lowercase), queries `users.findUnique({ where: { email: normalizedEmail } })`,
+  rejects accounts without a `password` hash (such as Google-only accounts),
+  verifies the bcrypt hash, and sets `access_token` / `refresh_token` cookies.
+- **Refresh & current user (`POST /api/refresh-token`, `GET /api/logged-in-user`):**
+  Verify the JWT and enforce `role === 'user'`, then look up
+  `users.findUnique({ where: { id } })`. Neither writes session or revocation
+  records. `GET /api/logged-in-user` returns `{ id, email, name, avatarUrl }`.
 
-OTP values, request counts, attempt tracking, and cooldowns live in Redis outside
-this schema. Their key/expiry contract is in
-[authentication development](../development/authentication.md). No database
-transaction spans SMTP, Redis, and MongoDB.
+### Google OAuth account resolution (`oauth.controller.ts`)
 
-Login (`POST /api/login`) reads `users.findUnique({ where: { email } })` using
-the supplied email unchanged, compares the stored bcrypt password hash, and
-returns only `{ id, email, name }`. It does not write a session or refresh-token
-record. JWTs are signed into cookies; there are no persisted roles, revocation
-records, or token-rotation state in the current schema. The token's user role
-is a fixed controller value.
+After `auth-service` verifies the Google `id_token` (`iss`, `aud`, `nonce`, and
+`email_verified === true`), `resolveGoogleAccount` executes against MongoDB:
 
-Refresh (`POST /api/refresh-token`) reads `users.findUnique({ where: { id } })`
-after verifying the refresh JWT. Shared `isAuthenticated` performs the same ID
-lookup for access JWTs on `GET /api/logged-in-user`. Its controller returns only
-`id`, `email`, and `name`; the password hash remains server-side. Both
-reject deleted accounts. Neither writes session, refresh-token, rotation, or
-revocation state. No schema change accompanies these additions.
+1. **Existing link lookup:** Queries `oauth_accounts` by compound unique key
+   `(GOOGLE, sub, portal)`. If found, updates `providerEmail` when changed and
+   backfills `emailVerified: true` / empty `avatarUrl` without overwriting an
+   existing avatar.
+2. **Verified-email auto-link:** If no link exists, queries `users` (or
+   `sellers` for `portal=vendor`) by normalized `email`. When found, inserts an
+   `oauth_accounts` row linking `(GOOGLE, sub, portal)` to that account while
+   preserving its existing `password` hash so both Google and password sign-in
+   work.
+3. **New account provisioning:** If no account exists, performs a Prisma nested
+   write (`users.create` / `sellers.create` with nested `oauthAccounts.create`),
+   setting `emailVerified: true`, `password: null`, and `avatarUrl`. On a
+   concurrent `P2002` unique constraint race, retries resolution cleanly once.
 
-## Constraints to resolve before writes
+### Transient Redis state
 
-- Treat `following` as plain strings; no declared user relationship enforces it.
-- Verify schema/index application, including unique email and image-user indexes.
-  Schema declarations alone do not prove indexes exist in MongoDB.
-- Run `npx prisma db push` against the target development database after schema updates.
+OTP values, request counts, attempt tracking, cooldowns, single-use password
+reset grants, and single-use Google OAuth PKCE handshakes
+(`oauth:state:<sha256(state)>`, 300-second TTL) live in Redis outside MongoDB.
+See [authentication development](../development/authentication.md#redis-storage-contract)
+for the complete Redis key contract. No transaction spans SMTP, Google OIDC,
+Redis, and MongoDB.
 
-No migration or seed files are tracked. `prisma.config.ts` names a migrations
-directory, but that does not establish a MongoDB migration workflow. Use the
-explicit generation and development `db push` steps in
-[database setup](../development/getting-started.md#prisma-and-mongodb).
-Generation is separate from database connectivity and index synchronization.
+## Remaining data constraints
+
+- Treat `users.following` as plain strings; no declared relation enforces it.
+- Seller auth endpoints (`POST /api/seller/login`, `GET /api/logged-in-seller`,
+  onboarding completion) are not yet mounted even though the `sellers` model and
+  indexes are now present in MongoDB.
+- No migration or seed files are tracked. After schema updates, run
+  `npx prisma db push` and `npx prisma generate` (see
+  [database setup](../development/getting-started.md#prisma-and-mongodb)).
 
 The [proposed commerce data model](../future-plans/architecture/commerce-data-model.md)
 contains the future catalog/cart/order ERD, consistency policy, and index ideas.

@@ -2,8 +2,7 @@
 
 [Documentation hub](../README.md) · [Setup](../development/getting-started.md)
 
-**Status:** Inputs read by current source. **Backend snapshot:** 2026-10-25;
-**client configuration updated:** 2026-11-11.
+**Status:** Inputs read by current source. **Updated:** 2026-12-02 (Google OAuth 2.0, multi-origin CORS, portal redirect URLs, and environment-aware cookie flags).
 
 Both backend application entry points import `dotenv/config`. Use a root `.env` based on
 [.env.example](../../.env.example) and run development commands from the root.
@@ -12,22 +11,30 @@ dotenv through [prisma.config.ts](../../prisma.config.ts).
 
 ## Environment inputs
 
-| Variable                   | Consumer                              | Default / behavior                                                                                                |
-| -------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `PORT`                     | Each backend HTTP app                 | Auth `6001`, gateway `8080`; a supplied value passes through `Number()` with no explicit integer/range validation |
-| `AUTH_SERVICE_URL`         | Gateway                               | `http://localhost:6001`; all forwarded paths use this one upstream                                                |
-| `DATABASE_URL`             | Prisma CLI/client                     | MongoDB connection string; root example uses local `eshop`; no application fallback                               |
-| `REDIS_DATABASE_URL`       | Auth Redis client                     | Passed directly to ioredis; root example uses `redis://127.0.0.1:6379`; no application validation                 |
-| `SMTP_HOST`                | Auth mail                             | Passed to Nodemailer; root example is a placeholder                                                               |
-| `SMTP_SERVICE`             | Auth mail                             | Optional Nodemailer provider setting; read in code but absent from `.env.example`                                 |
-| `SMTP_PORT`                | Auth mail                             | `Number(value) \|\| 587`; exact string `'465'` enables implicit TLS                                               |
-| `SMTP_USER`                | Auth mail                             | SMTP authentication user and sender address                                                                       |
-| `SMTP_PASSWORD`            | Auth mail                             | SMTP authentication secret                                                                                        |
-| `JWT_ACCESS_TOKEN_SECRET`  | Auth login/refresh; shared middleware | Access JWT signing/verification secret; no fallback; JWT expires in 15 minutes                                    |
-| `JWT_REFRESH_TOKEN_SECRET` | Auth login/refresh                    | Refresh JWT signing/verification secret; no fallback; JWT expires in 7 days                                       |
-| `NODE_ENV`                 | Prisma wrapper / gateway build        | Prisma global reuse outside production; gateway source-map configuration checks production                        |
-| `NEXT_PUBLIC_API_URL`      | Client Axios instance                 | Base URL for browser requests (`apps/client/src/utils/axiosInstance.ts`), e.g. `http://localhost:8080`; falls back to `http://localhost:3000`; 15-second timeout |
-| `HOST`                     | E2E setup only                        | Test destination defaults to `localhost`; HTTP apps do not read it as a bind address                              |
+| Variable                   | Consumer                              | Default / behavior                                                                                                               |
+| -------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                     | Each backend HTTP app                 | Auth `6001`, gateway `8080`; a supplied value passes through `Number()` with no explicit integer/range validation                |
+| `AUTH_SERVICE_URL`         | Gateway                               | `http://localhost:6001`; all forwarded paths use this one upstream                                                               |
+| `CLIENT_APP_URL`           | Auth Google OAuth redirects           | `http://localhost:3000`; trusted base origin for Client post-login and error redirects (trailing slashes stripped)               |
+| `VENDOR_APP_URL`           | Auth Google OAuth redirects           | `http://localhost:3001`; trusted base origin for Vendor post-login, onboarding, and error redirects (trailing slashes stripped)  |
+| `CORS_ALLOWED_ORIGINS`     | Gateway & Auth CORS                   | Comma-separated origin allowlist; defaults to `http://localhost:3000,http://localhost:3001`; wildcard `*` throws on startup      |
+| `COOKIE_SECURE`            | Auth cookie helper                    | `'true'` or `'false'`; defaults to `NODE_ENV === 'production'`. Use `false` for local HTTP (`http://localhost`)                  |
+| `COOKIE_SAME_SITE`         | Auth cookie helper                    | `'lax'`, `'strict'`, or `'none'`; defaults to `COOKIE_SECURE ? 'none' : 'lax'`. Use `lax` for local HTTP OAuth redirects         |
+| `GOOGLE_CLIENT_ID`         | Auth Google OAuth                     | Google Cloud OAuth 2.0 Web Client ID (server-side only); missing value fails closed with `auth_error=oauth_unavailable`          |
+| `GOOGLE_CLIENT_SECRET`     | Auth Google OAuth                     | Google Cloud OAuth 2.0 Client Secret (server-side only; never expose to Next.js)                                                 |
+| `GOOGLE_CALLBACK_URL`      | Auth Google OAuth                     | Registered Authorized Redirect URI, e.g. `http://localhost:8080/api/auth/google/callback`                                        |
+| `DATABASE_URL`             | Prisma CLI/client                     | MongoDB connection string; root example uses local `eshop`; no application fallback                                              |
+| `REDIS_DATABASE_URL`       | Auth Redis client                     | Passed directly to ioredis; root example uses `redis://127.0.0.1:6379`; no application validation                                |
+| `SMTP_HOST`                | Auth mail                             | Passed to Nodemailer; root example is a placeholder                                                                              |
+| `SMTP_SERVICE`             | Auth mail                             | Optional Nodemailer provider setting; read in code but absent from `.env.example`                                                |
+| `SMTP_PORT`                | Auth mail                             | `Number(value) \|\| 587`; exact string `'465'` enables implicit TLS                                                              |
+| `SMTP_USER`                | Auth mail                             | SMTP authentication user and sender address                                                                                      |
+| `SMTP_PASSWORD`            | Auth mail                             | SMTP authentication secret                                                                                                       |
+| `JWT_ACCESS_TOKEN_SECRET`  | Auth login/refresh/OAuth; middleware  | Access JWT signing/verification secret; no fallback; JWT expires in 15 minutes                                                   |
+| `JWT_REFRESH_TOKEN_SECRET` | Auth login/refresh/OAuth              | Refresh JWT signing/verification secret; no fallback; JWT expires in 7 days                                                      |
+| `NODE_ENV`                 | Prisma wrapper / cookies / gateway    | Prisma global reuse outside production; fallback for `COOKIE_SECURE`; gateway source-map configuration checks production         |
+| `NEXT_PUBLIC_API_URL`      | Client Axios & Google OAuth URL       | Base URL for browser requests (`apps/client/src/utils/axiosInstance.ts`) and `getGoogleAuthUrl` (falls back to `http://localhost:8080` for OAuth) |
+| `HOST`                     | E2E setup only                        | Test destination defaults to `localhost`; HTTP apps do not read it as a bind address                                             |
 
 The Redis non-null assertion is a TypeScript annotation, not a runtime check.
 Supply a TCP `redis://` or `rediss://` URL for the existing client. No central
@@ -103,33 +110,32 @@ shared UI text uses `font-sans`. Font loading does not require Google downloads.
 
 These settings are currently source constants, not environment variables:
 
-| Setting                                 | Value / owner                                                                       |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| Browser origin                          | `http://localhost:3000`, credentials enabled in both apps                           |
-| Allowed CORS request headers            | `Authorization`, `Content-Type`                                                     |
-| Auth JSON / gateway proxy body limit    | 16 KB                                                                               |
-| Gateway quota                           | 100 requests / 15 minutes, per-process in-memory store                              |
-| Gateway upstream timeout                | 10,000 ms                                                                           |
-| SMTP connection/greeting/socket timeout | 10,000 ms each                                                                      |
-| OTP lifetime / cooldown                 | 300 / 60 seconds                                                                    |
-| OTP counter / spam-lock expiry          | 3,600 seconds; counter expiry refreshed on each allowed increment                   |
-| Access / refresh JWT expiry             | 15 minutes / 7 days; payload contains user ID and fixed `role: 'user'`              |
-| Auth cookie names                       | `access_token`, `refresh_token`                                                     |
-| Both auth cookie policies               | `httpOnly: true`, `secure: true`, `sameSite: 'none'`, 7-day `maxAge` (604800000 ms) |
-| Swagger advertised host                 | `localhost:6001` in committed JSON                                                  |
+| Setting                                 | Value / owner                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Allowed CORS request headers            | `Authorization`, `Content-Type` (origins read from `CORS_ALLOWED_ORIGINS`)                       |
+| Auth JSON / gateway proxy body limit    | 16 KB                                                                                            |
+| Gateway quota                           | 100 requests / 15 minutes, per-process in-memory store                                           |
+| Gateway upstream timeout                | 10,000 ms                                                                                        |
+| Google OAuth token/ID verify timeout    | 8,000 ms (`google-oauth.ts`)                                                                     |
+| Google OAuth Redis state & bind cookie  | 300 seconds (5 minutes); `oauth_state_bind` uses `SameSite=Lax`, `Path=/api/auth/google/callback` |
+| SMTP connection/greeting/socket timeout | 10,000 ms each                                                                                   |
+| OTP lifetime / cooldown                 | 300 / 60 seconds                                                                                 |
+| OTP counter / spam-lock expiry          | 3,600 seconds; counter expiry refreshed on each allowed increment                                |
+| Access / refresh JWT expiry             | 15 minutes / 7 days; payload carries `{ id, role: 'user' \| 'seller' }`                          |
+| Auth cookie names & lifetimes           | Client: `access_token` (15m), `refresh_token` (7d); Vendor: `seller_access_token` / `seller_refresh_token` |
+| Swagger advertised host                 | `localhost:6001` in committed JSON                                                               |
 
 Sources: [gateway](../../apps/api-gateway/src/main.ts),
 [auth](../../apps/auth-service/src/main.ts),
-[OTP helpers](../../apps/auth-service/src/utils/auth.helper.ts), and
+[OTP helpers](../../apps/auth-service/src/utils/auth.helper.ts),
+[Google OAuth helper](../../apps/auth-service/src/utils/google-oauth.ts),
 [mail](../../apps/auth-service/src/mail/mail.client.ts),
 [login controller](../../apps/auth-service/src/controller/auth.controller.ts), and
 [cookie helper](../../apps/auth-service/src/utils/cookies/setCookies.ts).
-Cookies are always marked Secure; there is no `NODE_ENV` override. Their retention
-and JWT expiry differ for the access token. Refresh replaces only the access
-cookie; the original refresh JWT expiry is unchanged. Auth parses incoming
-cookies. Shared middleware verifies access JWTs on `GET /api/logged-in-user`;
-the controller returns public account fields with no-store. Refresh/middleware check their verification secret at request
-time; missing configuration remains a server error. Rotation/revocation, logout,
-CSRF policy, and production browser behavior still need implementation/validation.
+Auth cookies read `COOKIE_SECURE` and `COOKIE_SAME_SITE` and match access (15m)
+and refresh (7d) `maxAge` to JWT expiry. Refresh enforces `role === 'user'` and
+replaces only `access_token`. `POST /api/logout` clears client cookies with
+matching attributes; refresh rotation and persisted session revocation remain
+future work.
 Future validation, shared quotas, and ingress decisions are in the
 [Redis/runtime plan](../future-plans/architecture/redis-and-runtime-plan.md).

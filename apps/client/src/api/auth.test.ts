@@ -14,6 +14,8 @@ import {
   forgotPasswordMutation,
   verifyRecoveryOtpMutation,
   resetPasswordMutation,
+  getGoogleAuthUrl,
+  getOAuthErrorMessage,
 } from './auth';
 import { axiosInstance } from '@/utils/axiosInstance';
 
@@ -358,4 +360,51 @@ test('invalid recovery payloads fail before sending HTTP requests', async () => 
     ),
   );
   assert.equal(post.mock.calls.length, 0);
+});
+
+test('getGoogleAuthUrl encodes client portal and strips unsafe returnTo values', () => {
+  const originalUrl = process.env.NEXT_PUBLIC_API_URL;
+  process.env.NEXT_PUBLIC_API_URL = 'http://localhost:8080';
+  try {
+    expect(getGoogleAuthUrl()).toBe(
+      'http://localhost:8080/api/auth/google?portal=client&returnTo=%2F',
+    );
+    expect(getGoogleAuthUrl('/profile?tab=orders#top')).toBe(
+      'http://localhost:8080/api/auth/google?portal=client&returnTo=%2Fprofile%3Ftab%3Dorders%23top',
+    );
+    for (const unsafe of [
+      '//evil.com',
+      'https://evil.com/phish',
+      '/\\evil.com',
+      '/profile\r\nSet-Cookie: a=1',
+      'javascript:alert(1)',
+    ]) {
+      expect(getGoogleAuthUrl(unsafe)).toBe(
+        'http://localhost:8080/api/auth/google?portal=client',
+      );
+    }
+  } finally {
+    if (originalUrl === undefined) {
+      delete process.env.NEXT_PUBLIC_API_URL;
+    } else {
+      process.env.NEXT_PUBLIC_API_URL = originalUrl;
+    }
+  }
+});
+
+test('getOAuthErrorMessage maps known codes and never reflects raw query input', () => {
+  expect(getOAuthErrorMessage(null)).toBeNull();
+  expect(getOAuthErrorMessage('')).toBeNull();
+  expect(getOAuthErrorMessage('oauth_cancelled')).toContain('cancelled');
+  expect(getOAuthErrorMessage('oauth_state_invalid')).toContain('expired');
+  expect(getOAuthErrorMessage('email_unverified')).toContain('verified');
+  expect(getOAuthErrorMessage('oauth_unavailable')).toContain('unavailable');
+  expect(getOAuthErrorMessage('oauth_failed')).toBe(
+    'We could not complete Google sign-in. Please try again.',
+  );
+  const unknown = getOAuthErrorMessage('<script>alert(1)</script>');
+  expect(unknown).toBe(
+    'We could not complete Google sign-in. Please try again.',
+  );
+  expect(unknown).not.toContain('script');
 });
