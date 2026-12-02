@@ -11,6 +11,15 @@ import {
   verifyGoogleCodeAndIdToken,
 } from '../utils/google-oauth';
 
+jest.mock('@packages/libs/redis', () => ({
+  __esModule: true,
+  default: {
+    status: 'ready',
+    set: jest.fn(),
+    eval: jest.fn(),
+  },
+}));
+
 jest.mock('@packages/libs/prisma', () => ({
   __esModule: true,
   default: {

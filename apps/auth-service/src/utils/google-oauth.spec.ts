@@ -17,10 +17,10 @@ const mockGetToken = jest.fn();
 const mockVerifyIdToken = jest.fn();
 
 jest.mock('google-auth-library', () => ({
-  OAuth2Client: jest.fn().mockImplementation(() => ({
-    getToken: mockGetToken,
-    verifyIdToken: mockVerifyIdToken,
-  })),
+  OAuth2Client: class {
+    getToken = mockGetToken;
+    verifyIdToken = mockVerifyIdToken;
+  },
 }));
 
 jest.mock('@packages/libs/redis', () => ({
