@@ -2,21 +2,17 @@
 
 [Documentation hub](../README.md) · [API reference](../reference/api.md)
 
-**Status:** Current source execution paths. **Reviewed:** 2026-11-06.
-These diagrams explain code behavior, not a successful end-to-end run.
+**Status:** Current source execution paths. **Reviewed:** 2026-12-02.
+These diagrams document implemented code paths in `apps/api-gateway`,
+`apps/auth-service`, `packages/middleware`, and `apps/client`.
 
-These are backend execution paths. The Next.js client renders a responsive
-header, persisted theme switching, a placeholder home page, and `/login` and
-`/sign-up` forms with [Tailwind tokens](../reference/design-tokens.md).
-Both forms validate locally. Signup initiates the registration OTP request through
-`/api/user-registration` and verifies the four-digit code through
-`/api/verify-registration` (normalizing email to lowercase and redirecting to
-`/login` on success). Failed registration requests offer **I received a code**
-using the submitted details. Login posts credentials with cookies enabled and
-redirects to `/` on success. OTP resend uses the registration endpoint with the
-submitted snapshot and a server-synchronized countdown.
-Its local `/api/hello` text route is independent of the gateway and is described
-in the [API reference](../reference/api.md).
+The Next.js client (`apps/client`) renders a responsive header with session-aware
+account actions, persisted theme switching, `/login`, `/sign-up`,
+`/forgot-password`, and `/profile`. Both `/login` and `/sign-up` provide live
+**Continue with Google** sign-in (via OAuth 2.0 + PKCE through the API gateway)
+alongside local email/password and OTP flows. Its local `/api/hello` text route
+is independent of the gateway and is described in the
+[API reference](../reference/api.md).
 
 ## Gateway request lifecycle
 
@@ -24,10 +20,12 @@ Source: [gateway main.ts](../../apps/api-gateway/src/main.ts).
 
 ![Gateway Request Lifecycle](../diagrams/architecture/04-gateway-request-lifecycle.svg)
 
-CORS permits the configured browser origin; it does not establish identity.
-The limiter is per process and proxy trust is disabled. Gateway error handling
-does not implement a dedicated 502/504 policy. Direct auth requests bypass the
-gateway quota. See [configuration](../reference/configuration.md).
+CORS reads `CORS_ALLOWED_ORIGINS` (defaulting to
+`http://localhost:3000,http://localhost:3001` with `credentials: true` and
+rejecting `*`); it does not establish identity. The rate limiter is per process
+and proxy trust is disabled. The gateway transparently forwards `Cookie`,
+`Set-Cookie` (multiple headers), and `302` OAuth redirects between browsers and
+`auth-service`. See [configuration](../reference/configuration.md).
 
 ## Auth request routing
 
@@ -36,12 +34,11 @@ Source: [auth main.ts](../../apps/auth-service/src/main.ts) and
 
 ![Auth Request Routing](../diagrams/architecture/05-auth-request-routing.svg)
 
-Auth mounts seven POST routes: registration, registration verification, login,
-refresh, and three recovery routes. Recovery uses expiring single-use reset
-authorization; browser/live integrations and JWT revocation remain unverified or
-absent. Logout, current-user, protected, and commerce routes are not implemented.
-The public registration/login/recovery/refresh routes do not require access-token
-middleware. The separate current-user GET route does.
+Auth mounts registration, verification, login, logout, refresh, current-user
+lookup (`isAuthenticated`), Google OAuth initiation and callback
+(`GET /api/auth/google`, `GET /api/auth/google/callback`), and three password
+recovery routes under `/api`, plus Swagger UI (`/api-docs`) and JSON
+(`/docs-json`).
 
 ## Registration and OTP delivery
 
@@ -53,16 +50,9 @@ Sources: [controller](../../apps/auth-service/src/controller/auth.controller.ts)
 
 Invalid input stops before the database lookup. Exceptions from Prisma, Redis,
 rendering, or SMTP go through the controller's catch to shared error middleware.
-SMTP rejection prevents OTP writes, but the request count has already increased.
-SMTP can accept the email before a later Redis write fails; SMTP acceptance also
-does not guarantee inbox delivery. Cooldown uses atomic `SET NX` and counting uses
-`INCR`; the overall sequence is not one transaction. Sending must finish within
-the 60-second cooldown. Initial delivery and resend
-share this endpoint and the existing two-admission quota.
-
-This endpoint does not create a user, store a password, verify a code, or issue a
-session. See [authentication development](../development/authentication.md) for
-key names, TTLs, and implementation gaps.
+Cooldown uses atomic `SET NX` and counting uses `INCR`; the overall sequence is
+not one transaction. Initial delivery and resend share this endpoint and the
+two-admission quota.
 
 ## Registration verification and account creation
 
@@ -73,10 +63,9 @@ Sources: [controller](../../apps/auth-service/src/controller/auth.controller.ts)
 ![Registration Verification and Account Creation](../diagrams/architecture/07-registration-verification.svg)
 
 Registration validation is reused before account lookup; OTP format is checked
-before Redis access. The helper throws validation errors and the controller forwards
-them once. Matching OTPs are consumed after persistence, so hashing/database failures
-preserve the code until expiry. The unique email index prevents duplicate accounts.
-OTP cleanup failure after persistence is logged while the response remains successful.
+before Redis access. Verified accounts are created with `emailVerified: true`
+and a cost-10 bcrypt password hash. Matching OTPs are consumed atomically after
+persistence, so hashing/database failures preserve the code until expiry.
 
 ## Login and JWT issuance
 
@@ -85,14 +74,77 @@ and [cookie helper](../../apps/auth-service/src/utils/cookies/setCookies.ts).
 
 ![Login and JWT Issuance](../diagrams/architecture/08-login-jwt-issuance.svg)
 
-Both JWTs contain user ID and fixed `role: 'user'`; each uses its own environment
-signing secret. Both cookies use HttpOnly, Secure, SameSite=None, and a 7-day
-cookie lifetime. A retained access cookie does not extend the JWT's 15-minute
-expiry. Refresh consumes the refresh cookie as described below. Shared access-token
-middleware protects `GET /api/logged-in-user`. Logout and persistent
-session/revocation state are absent. Unexpected errors, including absent-body destructuring or
-missing signing secrets, are forwarded to shared error handling. See the
-[API contract](../reference/api.md#login-and-jwt-cookies) for exact responses.
+`loginUser` trims and lowercases the submitted email, rejects missing password
+hashes (including Google-only accounts), verifies `bcrypt.compare`, and issues
+`access_token` (15m JWT and 15m cookie `maxAge`) and `refresh_token` (7d JWT and
+7d cookie `maxAge`) carrying `{ id: user.id, role: 'user' }`. Cookie `secure`
+and `sameSite` flags are environment-driven via `COOKIE_SECURE` and
+`COOKIE_SAME_SITE` (local HTTP: `false` / `lax`; production HTTPS: `true` /
+`lax` or `none`). `POST /api/logout` clears both cookies using matching
+attributes. See the [API contract](../reference/api.md#login-and-jwt-cookies).
+
+## Google OAuth 2.0 + PKCE client flow
+
+Sources: [google-oauth.ts](../../apps/auth-service/src/utils/google-oauth.ts),
+[oauth.controller.ts](../../apps/auth-service/src/controller/oauth.controller.ts),
+and [setCookies.ts](../../apps/auth-service/src/utils/cookies/setCookies.ts).
+
+![Client Google OAuth 2.0 + PKCE Flow](../diagrams/architecture/14-google-oauth-client-flow.svg)
+
+1. **Initiation (`GET /api/auth/google?portal=client&returnTo=/`):** Validates
+   `portal` (`client` | `vendor`) and sanitizes relative `returnTo` paths
+   (blocking `//`, schemes, backslashes, and control characters). Generates
+   256-bit `state`, PKCE `codeVerifier`/`codeChallenge` (`S256`), OIDC `nonce`,
+   and `browserBindToken`. Stores the handshake JSON in Redis under
+   `oauth:state:<sha256(state)>` (`EX 300 NX`), sets the transient
+   `oauth_state_bind` `HttpOnly` cookie (`SameSite=Lax`,
+   `Path=/api/auth/google/callback`, 5m TTL), and redirects `302` to Google with
+   `prompt=select_account`.
+2. **Callback (`GET /api/auth/google/callback`):** Sets `Cache-Control: no-store`
+   and immediately clears `oauth_state_bind`. Atomically consumes Redis state
+   via Lua `GET` + `DEL` (blocking callback replay), verifies the browser-bind
+   cookie via SHA-256 + `crypto.timingSafeEqual` (blocking login CSRF),
+   exchanges `code` + `codeVerifier` via `google-auth-library` (8s timeout),
+   verifies the Google `id_token` JWKS signature, `iss`, `aud`, `nonce`, and
+   `email_verified === true`.
+3. **Outcome:** On success, resolves the account, sets portal-isolated `HttpOnly`
+   JWT cookies, and redirects `302` to `CLIENT_APP_URL + returnTo`. Any failure
+   or cancellation sets no session cookies and redirects `302` to
+   `/login?auth_error=<fixed_code>`.
+
+## Google account resolution and linking
+
+Source: [resolveGoogleAccount](../../apps/auth-service/src/controller/oauth.controller.ts).
+
+![Google Account Resolution and Linking Flow](../diagrams/architecture/15-google-account-linking-flow.svg)
+
+Matching starts by immutable Google `sub` (`providerAccountId`) scoped to the
+target `portal`, so future Google email changes never orphan an Eshop account.
+When no `oauth_accounts` row exists for the portal, a verified Google email
+auto-links to an existing account with matching normalized email without
+overwriting its bcrypt `password` hash (preserving dual Google + password login).
+Brand-new accounts are created with nested `oauthAccounts.create` and recover
+from concurrent `P2002` unique constraint races with a single lookup retry.
+
+## Client Google sign-in UI lifecycle
+
+Sources: [auth.ts](../../apps/client/src/api/auth.ts),
+[AuthCard.tsx](../../apps/client/src/components/common/AuthCard/AuthCard.tsx),
+[login/page.tsx](../../apps/client/src/app/(routes)/login/page.tsx), and
+[sign-up/page.tsx](../../apps/client/src/app/(routes)/sign-up/page.tsx).
+
+![Client Google Sign-In UI Lifecycle](../diagrams/architecture/16-client-auth-ui-lifecycle.svg)
+
+Clicking **Continue with Google** sets `googleLoading = true` to prevent double
+clicks and performs a top-level browser navigation via
+`window.location.assign(getGoogleAuthUrl())` (not an Axios XHR call). After
+callback redirect to `/`, TanStack Query mounts fresh and `useUser()` hydrates
+`['user']` from `GET /api/logged-in-user` (`HeaderActions`, `HeaderBottom`, and
+`/profile`). If redirected back with `?auth_error=<code>`, both `<Suspense>`-wrapped
+pages map only known enum codes via `getOAuthErrorMessage` (never rendering raw
+query text), show an accessible `role="alert"` banner inside `AuthCard`, and
+strip `auth_error` with `router.replace(...)` so refreshing does not replay a
+stale error.
 
 ## Access-token refresh
 
@@ -100,24 +152,25 @@ Source: [refreshToken](../../apps/auth-service/src/controller/auth.controller.ts
 
 ![Access-Token Refresh](../diagrams/architecture/09-access-token-refresh.svg)
 
-Database/configuration/signing errors use shared 500 handling. The access cookie
-retains seven days even though the JWT lasts 15 minutes. Axios shares one refresh
-Promise across concurrent 401s and retries each request once. A final current-user
-401 becomes signed out without redirecting public pages. Rotation and revocation
-remain absent. See the [end-to-end session walkthrough](../development/session-flow.md).
+`POST /api/refresh-token` verifies `refresh_token`, strictly requires
+`decoded.role === 'user'`, confirms the user still exists in MongoDB, and
+issues a new 15-minute `access_token` cookie (`maxAge: 15m`). Axios shares one
+refresh Promise across concurrent 401s and retries each request once. Refresh
+rotation and persisted revocation remain future work. See the
+[end-to-end session walkthrough](../development/session-flow.md).
 
 ## Shared middleware invocation
 
 [`isAuthenticated`](../../packages/middleware/isAuthenticated.ts) protects
-`GET /api/logged-in-user` and remains reusable for future protected routes.
-The current-user controller returns only public fields with HTTP 200/no-store;
-the header and `/profile` share that result through `currentUserQuery`.
+`GET /api/logged-in-user` and remains reusable for future customer routes.
+The current-user controller returns `{ id, email, name, avatarUrl }` with
+HTTP 200 and `Cache-Control: no-store`.
 
 ![Shared Middleware Invocation](../diagrams/architecture/10-shared-middleware-invocation.svg)
 
-This middleware authenticates a user; it does not enforce role-based access. Its
-direct 401 JSON contains only `message`; refresh uses the shared `status`/`message`
-envelope.
+The middleware strictly enforces `decoded.role === 'user'` so merchant/seller
+JWTs cannot access customer routes. Its direct 401 JSON contains only `message`;
+refresh uses the shared `status`/`message` envelope.
 
 ## Password recovery execution paths
 
@@ -127,20 +180,16 @@ Sources: [router](../../apps/auth-service/src/routes/auth.router.ts),
 [reset authorization](../../apps/auth-service/src/utils/password-reset.ts).
 
 These public endpoints enforce recovery authorization through a purpose-specific
-OTP and a five-minute single-use reset grant. The frontend connects all three
-steps on `/forgot-password` and presents a success message with a sign-in link.
+OTP and a five-minute single-use reset grant. Google-only accounts
+(`password: null`) can also use password recovery to establish a local password
+while retaining Google sign-in.
 
 ![Password Recovery Execution Paths](../diagrams/architecture/11-password-recovery-paths.svg)
 
 Recovery and registration codes/attempts have separate keys; request quota,
-cooldown, and lock keys remain shared. A later verified code supersedes the
-previous reset grant. Redis stores one digest bound to the token, account ID,
-and current password hash; the helper no longer serializes a grant object.
-Concurrent consumption, expired grants, and earlier-password grants cannot update
-an account. Hashing failure preserves the grant; database failure after consumption
-requires a new code. Existing JWTs are not revoked. See the
-[API reference](../reference/api.md#password-recovery) for exact responses and
-[recovery limitations](../development/authentication.md#password-recovery).
+cooldown, and lock keys remain shared. Existing JWTs are not revoked on reset.
+See the [API reference](../reference/api.md#password-recovery) for exact
+responses and [recovery limitations](../development/authentication.md#password-recovery).
 
 ## Shared error path
 

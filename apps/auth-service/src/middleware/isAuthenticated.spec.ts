@@ -69,6 +69,7 @@ test.each([
   ['wrong signature', () => jwt.sign(claims, 'another-secret')],
   ['not yet active', () => jwt.sign(claims, secret, { notBefore: '1h' })],
   ['missing claims', () => jwt.sign({ id: user.id }, secret)],
+  ['seller role', () => jwt.sign({ id: user.id, role: 'seller' }, secret)],
 ])('returns 401 for a %s token', async (_name, token) => {
   const { res, next } = await authenticate(token());
   expect(res.status).toHaveBeenCalledWith(401);

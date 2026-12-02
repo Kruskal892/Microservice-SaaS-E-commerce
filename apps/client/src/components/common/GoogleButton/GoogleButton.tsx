@@ -8,11 +8,13 @@ export function GoogleButton({
   className,
   variant = 'secondary',
   size = 'lg',
+  type = 'button',
   children = 'Sign in with Google',
   ...props
 }: GoogleButtonProps) {
   return (
     <Button
+      type={type}
       variant={variant}
       size={size}
       className={cn('w-full', className)}

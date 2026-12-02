@@ -82,8 +82,8 @@
         </g>
         <path d="M 484,136 H 514 Q 520,136 520,142 V 150 Q 520,156 514,156 H 486" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
         <g data-role="arrow-label">
-          <rect x="528" y="140" width="156" height="12" rx="2" fill="var(--paper)"/>
-          <text x="606" y="149" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">Verify JWT, require ID &amp; role</text>
+          <rect x="528" y="140" width="176" height="12" rx="2" fill="var(--paper)"/>
+          <text x="616" y="149" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">Verify JWT, require role === user</text>
         </g>
         <line x1="476" y1="236" x2="170" y2="236" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
         <g data-role="arrow-label">

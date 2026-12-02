@@ -7,6 +7,9 @@ type AuthCardProps = {
   children: ReactNode;
   footer?: ReactNode;
   showSocialSignIn?: boolean;
+  onGoogleSignIn?: () => void;
+  googleLoading?: boolean;
+  googleError?: string | null;
 };
 
 export function AuthCard({
@@ -15,6 +18,9 @@ export function AuthCard({
   children,
   footer,
   showSocialSignIn = true,
+  onGoogleSignIn,
+  googleLoading = false,
+  googleError,
 }: AuthCardProps) {
   return (
     <main
@@ -41,18 +47,23 @@ export function AuthCard({
           <>
             <div className="flex flex-col gap-3">
               <GoogleButton
-                disabled
-                aria-describedby="google-sign-in-status"
-                className="border-transparent bg-muted-surface text-muted disabled:opacity-100"
+                loading={googleLoading}
+                onClick={onGoogleSignIn}
+                aria-describedby={
+                  googleError ? 'google-sign-in-error' : undefined
+                }
               >
                 Continue with Google
               </GoogleButton>
-              <p
-                id="google-sign-in-status"
-                className="text-center text-xs text-muted"
-              >
-                Google sign-in is coming soon.
-              </p>
+              {googleError && (
+                <p
+                  id="google-sign-in-error"
+                  role="alert"
+                  className="rounded-sm border border-danger/30 bg-surface-alt p-4 text-sm text-danger"
+                >
+                  {googleError}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-4 text-sm text-muted">
               <span className="h-px flex-1 bg-border" aria-hidden="true" />

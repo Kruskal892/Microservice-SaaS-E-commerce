@@ -7,21 +7,75 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum AuthProvider {
+  GOOGLE
+}
+
+enum AuthPortal {
+  CLIENT
+  VENDOR
+}
+
+enum SellerOnboardingStatus {
+  PENDING_PROFILE
+  ACTIVE
+}
+
 model images {
-  id      String  @id @default(auto()) @map("_id") @db.ObjectId
-  file_id String
-  url     String
-  userId  String? @unique @db.ObjectId
-  users   users?  @relation(fields: [userId], references: [id])
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  file_id  String
+  url      String
+  userId   String?  @unique @db.ObjectId
+  users    users?   @relation(fields: [userId], references: [id])
+  sellerId String?  @unique @db.ObjectId
+  sellers  sellers? @relation(fields: [sellerId], references: [id])
 }
 
 model users {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  email     String   @unique
-  password  String?
-  avatar    images?
-  following String[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String           @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String           @unique
+  emailVerified Boolean          @default(false)
+  password      String?
+  avatarUrl     String?
+  avatar        images?
+  following     String[]
+  oauthAccounts oauth_accounts[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model sellers {
+  id               String                 @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  email            String                 @unique
+  emailVerified    Boolean                @default(false)
+  password         String?
+  phone_number     String?
+  country          String?
+  shopName         String?
+  onboardingStatus SellerOnboardingStatus @default(PENDING_PROFILE)
+  avatarUrl        String?
+  avatar           images?
+  oauthAccounts    oauth_accounts[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+}
+
+model oauth_accounts {
+  id                String       @id @default(auto()) @map("_id") @db.ObjectId
+  provider          AuthProvider
+  providerAccountId String
+  portal            AuthPortal
+  providerEmail     String
+  userId            String?      @db.ObjectId
+  user              users?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sellerId          String?      @db.ObjectId
+  seller            sellers?     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([provider, providerAccountId, portal])
+  @@index([userId])
+  @@index([sellerId])
 }

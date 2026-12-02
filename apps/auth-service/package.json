@@ -126,6 +126,7 @@
     "express": "^5.1.0",
     "cors": "^2.8.6",
     "ejs": "^7.0.2",
+    "google-auth-library": "^11.3.4",
     "nodemailer": "^10.1.7",
     "swagger-ui-express": "^5.0.1"
   }

@@ -118,7 +118,7 @@ Currently [`apps/auth-service/src/utils/cookies/setCookies.ts`](../../../apps/au
 
 ## 4. Redis OAuth State Storage Contract
 
-Extends the existing Redis namespace in [authentication.md](../../development/authentication.md#otp-storage-contract) without colliding with OTP keys:
+Extends the existing Redis namespace in [authentication.md](../../development/authentication.md#redis-storage-contract) without colliding with OTP keys:
 
 | Key Pattern | Value Shape (JSON) | TTL | Atomicity & Rules |
 | --- | --- | --- | --- |

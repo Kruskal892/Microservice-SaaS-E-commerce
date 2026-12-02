@@ -61,7 +61,9 @@ const user = {
   id: 'user-id',
   name: 'Alex Smith',
   email: 'alex@example.com',
+  emailVerified: true,
   password: 'hashed-password',
+  avatarUrl: null,
   following: [],
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -108,7 +110,7 @@ test('the current-user response contains only public account fields', async () =
   expect(res.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
   expect(res.json).toHaveBeenCalledWith({
     success: true,
-    user: { id: user.id, email: user.email, name: user.name },
+    user: { id: user.id, email: user.email, name: user.name, avatarUrl: null },
   });
   expect(next).not.toHaveBeenCalled();
 });
@@ -171,6 +173,12 @@ describe('refreshToken', () => {
     [
       'missing claims',
       () => ({ refresh_token: jwt.sign({ id: user.id }, refreshSecret) }),
+    ],
+    [
+      'seller role',
+      () => ({
+        refresh_token: jwt.sign({ id: user.id, role: 'seller' }, refreshSecret),
+      }),
     ],
   ])(
     'returns an authentication error for a %s token',
@@ -407,7 +415,12 @@ test('normalizes details and consumes the code only after account creation', asy
     next,
   );
   expect(prisma.users.create).toHaveBeenCalledWith({
-    data: { name: user.name, email: user.email, password: user.password },
+    data: {
+      name: user.name,
+      email: user.email,
+      password: user.password,
+      emailVerified: true,
+    },
   });
   expect(redis.eval).toHaveBeenCalledWith(
     expect.any(String),

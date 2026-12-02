@@ -80,15 +80,15 @@
           <text x="212" y="171" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CONFIG ERR</text>
         </g>
         <path d="M 646,212 L 646,276" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-        <path d="M 740,184 L 884,184 Q 892,184 892,192 L 892,404 Q 892,412 884,412 L 240,412 Q 232,412 232,404 L 232,336" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <path d="M 740,184 H 884 Q 892,184 892,192 V 448 Q 892,456 884,456 H 148 Q 140,456 140,448 V 360" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
         <g data-role="arrow-label">
           <rect x="784" y="162" width="64" height="12" rx="2" fill="var(--paper)"/>
           <text x="816" y="171" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DB FAILURE</text>
         </g>
-        <path d="M 566,308 L 468,308" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 566,308 H 524 Q 516,308 516,316 V 324 Q 516,332 508,332 H 468" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
         <g data-role="arrow-label">
-          <rect x="500" y="286" width="32" height="12" rx="2" fill="var(--paper)"/>
-          <text x="516" y="295" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
+          <rect x="524" y="286" width="32" height="12" rx="2" fill="var(--paper)"/>
+          <text x="540" y="295" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
         </g>
         <path d="M 646,340 L 646,392" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
         <g data-role="arrow-label">
@@ -114,7 +114,7 @@
           <polygon points="376,148 468,184 376,220 284,184" fill="var(--paper)"/>
           <polygon points="376,148 468,184 376,220 284,184" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>
           <text x="376" y="182" fill="var(--ink)" font-size="11" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Verified + ID</text>
-          <text x="376" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">&amp; role present?</text>
+          <text x="376" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">&amp; role === user?</text>
         </g>
         <g data-role="node" data-variant="store">
           <rect x="552" y="156" width="188" height="56" rx="6" fill="var(--paper)"/>

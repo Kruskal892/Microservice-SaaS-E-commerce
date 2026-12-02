@@ -170,3 +170,59 @@ export const resetPasswordMutation = mutationOptions({
     };
   },
 });
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  oauth_cancelled:
+    'Google sign-in was cancelled. Try again or sign in with your email and password.',
+  oauth_state_invalid:
+    'Your Google sign-in session expired. Please try continuing with Google again.',
+  email_unverified:
+    'Your Google account email must be verified before signing in. Verify it in Google and try again.',
+  oauth_unavailable:
+    'Google sign-in is temporarily unavailable. Please try again shortly or use email and password.',
+  oauth_failed: 'We could not complete Google sign-in. Please try again.',
+};
+
+function hasUnsafePathChar(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f || code === 0x5c) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function getGoogleAuthUrl(returnTo = '/'): string {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+  const url = new URL('/api/auth/google', baseUrl);
+  url.searchParams.set('portal', 'client');
+
+  const trimmed = returnTo.trim();
+  if (
+    trimmed.startsWith('/') &&
+    !trimmed.startsWith('//') &&
+    !hasUnsafePathChar(trimmed)
+  ) {
+    try {
+      const parsed = new URL(trimmed, 'http://localhost');
+      if (parsed.origin === 'http://localhost') {
+        url.searchParams.set(
+          'returnTo',
+          `${parsed.pathname}${parsed.search}${parsed.hash}`,
+        );
+      }
+    } catch {
+      // Omit invalid returnTo paths
+    }
+  }
+
+  return url.toString();
+}
+
+export function getOAuthErrorMessage(
+  code: string | null | undefined,
+): string | null {
+  if (!code) return null;
+  return OAUTH_ERROR_MESSAGES[code] ?? OAUTH_ERROR_MESSAGES.oauth_failed;
+}

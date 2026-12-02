@@ -7,19 +7,20 @@ and a Next.js Seller Center app (`apps/vendor`) with a static merchant overview 
 request an email OTP, verify it to create an account, and log in to receive JWT
 cookies. Three recovery routes support purpose-specific OTP verification and
 [expiring single-use reset authorization](development/authentication.md#password-recovery).
-Cookie-based [access-token refresh](reference/api.md#access-token-refresh) and shared
-access-token verification middleware are implemented. The middleware protects
-`GET /api/logged-in-user`. The header and read-only `/profile` share a current-user
-query, and Axios handles one access-token refresh and retry. Refresh
-rotation/revocation, logout, storefront, and commerce remain unfinished. The client renders a header with sticky navigation and `ThemeToggle`,
-a placeholder `/` page, and `/login` and `/sign-up` pages with shared
-controls and Zod/React Hook Form validation; `/sign-up` connects registration and
-OTP verification to the backend via Axios and TanStack Query. `/login` now posts
-credentials with cookies enabled and redirects to `/` on success. OTP resend reuses registration delivery with a server-enforced cooldown.
-Google sign-in and shopping flows remain incomplete. Backend
-password reset is enabled and connected to `/forgot-password`; existing JWT revocation remains absent. **Auth/client baseline reviewed: 2026-11-06.**
-Current-user/header/profile source and documentation updated 2026-11-11;
-new regressions, lint, builds, and live browser/API flows were not run for this update.
+Cookie-based [access-token refresh](reference/api.md#access-token-refresh),
+logout (`POST /api/logout`), and shared `role === 'user'` access-token
+verification middleware are implemented. **Google OAuth 2.0 + PKCE (`S256`)**
+is implemented in `auth-service` (`GET /api/auth/google`,
+`GET /api/auth/google/callback`, `oauth_accounts` + `sellers` Prisma schema
+synced to MongoDB, multi-origin CORS, and environment-aware cookies) and wired
+into `apps/client` `/login` and `/sign-up` with accessible `?auth_error`
+handling. The middleware protects `GET /api/logged-in-user` (returning public
+`id`, `email`, `name`, `avatarUrl`). The header and read-only `/profile` share a
+current-user query, and Axios handles one access-token refresh and retry.
+Dedicated Seller Center auth/onboarding endpoints, refresh rotation/revocation,
+storefront, and commerce remain unfinished. **Client Google OAuth & docs updated: 2026-12-02.**
+Prisma schema push/generate and Swagger regeneration succeeded; unit tests,
+lint, builds, and live browser/API verification were not run for this update.
 The 2026-11-10 checkpoint passed 93 mocked auth tests and auth app/spec TypeScript
 checks; that historical result does not validate the new changes.
 The shared workspace remains `@microservice-eshop/shared`; folder imports such as
@@ -126,8 +127,9 @@ services or production readiness. **Proposed** and **undecided** identify future
 designs and open decisions. See [implementation status](operations/implementation-status.md)
 for the current verification boundary.
 
-Diagrams use Mermaid and render on GitHub or in a Mermaid-enabled Markdown
-preview. Each diagram states whether it describes current source or a proposal.
+Diagrams are branded SVG assets in `docs/diagrams/` (light/dark via
+`prefers-color-scheme`) rendered directly in Markdown previews and GitHub.
+Each diagram states whether it describes current source or a proposal.
 Keep diagrams next to the explanation and update both when behavior changes.
 
 | Change                                      | Owning documentation                       |

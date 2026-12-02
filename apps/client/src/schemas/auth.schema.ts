@@ -39,6 +39,7 @@ export const currentUserSchema = z.object({
   id: z.string().min(1),
   name: signUpSchema.shape.name,
   email: loginSchema.shape.email,
+  avatarUrl: z.string().url().nullable().optional(),
 });
 
 export const otpCodeSchema = z

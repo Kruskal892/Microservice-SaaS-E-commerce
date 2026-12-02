@@ -10,7 +10,11 @@ import {
   validateRegistrationData,
   verifyOtp,
 } from '../utils/auth.helper';
-import { setCookie } from '../utils/cookies/setCookies';
+import {
+  clearPortalAuthCookies,
+  setPortalAccessCookie,
+  setPortalAuthCookies,
+} from '../utils/cookies/setCookies';
 import { completePasswordReset } from '../utils/password-reset';
 import type { users } from '@prisma/client';
 
@@ -104,7 +108,7 @@ export const userVerification = async (
 
     const hashedPassword = await bcrypt.hash(password, 10);
     await prisma.users.create({
-      data: { name, email, password: hashedPassword },
+      data: { name, email, password: hashedPassword, emailVerified: true },
     });
     // Account creation is committed; cleanup failure must not report it as failed.
     await consumeOtp(email, otp).catch(() => {
@@ -163,7 +167,11 @@ export const loginUser = async (
     if (!email || !password) {
       return next(new ValidationError('Email and password are required!'));
     }
-    const user = await prisma.users.findUnique({ where: { email } });
+    const normalizedEmail =
+      typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const user = await prisma.users.findUnique({
+      where: { email: normalizedEmail },
+    });
     if (!user) return next(new ValidationError("User doesn't exist"));
     if (!user.password) return next(new AuthError('Invalid email or password'));
 
@@ -187,8 +195,7 @@ export const loginUser = async (
         expiresIn: '7d',
       },
     );
-    setCookie(res, 'access_token', accessToken);
-    setCookie(res, 'refresh_token', refreshToken);
+    setPortalAuthCookies(res, 'client', accessToken, refreshToken);
 
     res.status(200).json({
       message: 'Login success',
@@ -225,12 +232,10 @@ export const refreshToken = async (
       role: string;
     };
 
-    if (!decoded || !decoded.id || !decoded.role) {
+    if (!decoded || !decoded.id || decoded.role !== 'user') {
       throw new AuthError('Unauthorized: Invalid refresh token');
     }
 
-    // let account;
-    // if (decoded.role === 'user')
     const user = await prisma.users.findUnique({
       where: { id: decoded.id },
     });
@@ -240,13 +245,13 @@ export const refreshToken = async (
     }
 
     const newAccessToken = jwt.sign(
-      { id: decoded.id, role: decoded.role },
+      { id: decoded.id, role: 'user' },
       process.env.JWT_ACCESS_TOKEN_SECRET as string,
       {
         expiresIn: '15m',
       },
     );
-    setCookie(res, 'access_token', newAccessToken);
+    setPortalAccessCookie(res, 'client', newAccessToken);
     return res
       .status(201)
       .json({ message: 'Access token refreshed successfully', success: true });
@@ -270,15 +275,22 @@ export const getLoggedInUser = async (
     if (!req.user) {
       return next(new AuthError('Unauthorized: User not found'));
     }
-    const { id, email, name } = req.user;
+    const { id, email, name, avatarUrl } = req.user;
     res.set('Cache-Control', 'no-store');
     res.status(200).json({
       success: true,
-      user: { id, email, name },
+      user: { id, email, name, avatarUrl: avatarUrl ?? null },
     });
   } catch (error) {
     next(error);
   }
+};
+
+// Logout user
+export const logoutUser = (_req: Request, res: Response) => {
+  clearPortalAuthCookies(res, 'client');
+  res.set('Cache-Control', 'no-store');
+  res.status(200).json({ success: true });
 };
 
 // Forgot password

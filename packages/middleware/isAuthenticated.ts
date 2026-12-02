@@ -22,11 +22,11 @@ export const isAuthenticated = async (
     }
 
     const decoded = jwt.verify(accessToken, accessTokenSecret) as {
-      id: string;
-      role: 'user' | 'admin';
+      id?: string;
+      role?: string;
     };
 
-    if (!decoded || !decoded.id || !decoded.role) {
+    if (!decoded || !decoded.id || decoded.role !== 'user') {
       return res
         .status(401)
         .json({ message: 'Unauthorized: Invalid access token' });
