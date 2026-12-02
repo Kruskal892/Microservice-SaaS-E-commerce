@@ -1,0 +1,216 @@
+<svg viewBox="0 0 960 540" width="960" height="540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="google-oauth-arch-title google-oauth-arch-desc">
+  <title id="google-oauth-arch-title">Google OAuth System Architecture (Client and Vendor)</title>
+  <desc id="google-oauth-arch-desc">System architecture showing Client and Vendor Next.js apps routing Google OAuth Authorization Code with PKCE flows through the API Gateway and Auth Service to Google OIDC, Redis state store, and MongoDB collections.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas frame -->
+  <rect x="0.5" y="0.5" width="959" height="539" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">ARCHITECTURE · PROPOSED GOOGLE OAUTH</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Dual-Portal Google OAuth System Architecture</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+
+  <g transform="translate(0, 56)">
+    <!-- Zones (drawn first) -->
+    <!-- Zone 1: Browser Portals -->
+    <rect x="32" y="28" width="212" height="276" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.8" stroke-dasharray="4,3"/>
+    <rect x="44" y="32" width="116" height="12" rx="2" fill="var(--paper)"/>
+    <text x="102" y="41" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BROWSER PORTALS</text>
+
+    <!-- Zone 2: Backend Services -->
+    <rect x="284" y="28" width="400" height="276" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.8"/>
+    <rect x="296" y="32" width="124" height="12" rx="2" fill="var(--paper)"/>
+    <text x="358" y="41" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BACKEND BOUNDARY</text>
+
+    <!-- Zone 3: External & Data Stores -->
+    <rect x="720" y="28" width="208" height="392" rx="8" fill="var(--zone-fill)" stroke="var(--zone-stroke)" stroke-width="0.8" stroke-dasharray="4,3"/>
+    <rect x="732" y="32" width="128" height="12" rx="2" fill="var(--paper)"/>
+    <text x="796" y="41" fill="var(--soft)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">IDP &amp; DATA STORES</text>
+
+    <!-- Connectors (drawn before nodes, all orthogonal r=8) -->
+    <!-- 1. Client -> API Gateway -->
+    <path d="M 224,104 H 264 Q 272,104 272,112 V 148 Q 272,156 280,156 H 302" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="228" y="84" width="84" height="12" rx="2" fill="var(--paper)"/>
+      <text x="270" y="93" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PORTAL=CLIENT</text>
+    </g>
+
+    <!-- 2. Vendor -> API Gateway -->
+    <path d="M 224,236 H 264 Q 272,236 272,228 V 192 Q 272,184 280,184 H 302" fill="none" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="228" y="244" width="84" height="12" rx="2" fill="var(--paper)"/>
+      <text x="270" y="253" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PORTAL=VENDOR</text>
+    </g>
+
+    <!-- 3. API Gateway -> Auth Service -->
+    <line x1="452" y1="170" x2="502" y2="170" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <g data-role="arrow-label">
+      <rect x="456" y="150" width="44" height="12" rx="2" fill="var(--paper)"/>
+      <text x="478" y="159" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PROXY</text>
+    </g>
+
+    <!-- 4. Auth Service -> Google OAuth / OIDC (top) -->
+    <path d="M 664,148 H 696 Q 704,148 704,140 V 104 Q 704,96 712,96 H 738" fill="none" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <g data-role="arrow-label">
+      <rect x="646" y="76" width="84" height="12" rx="2" fill="var(--paper)"/>
+      <text x="688" y="85" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CODE + PKCE</text>
+    </g>
+
+    <!-- 5. Auth Service -> Redis (middle) -->
+    <path d="M 664,176 H 696 Q 704,176 704,184 V 224 Q 704,232 712,232 H 738" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="652" y="212" width="76" height="12" rx="2" fill="var(--paper)"/>
+      <text x="690" y="221" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">STATE (5M)</text>
+    </g>
+
+    <!-- 6. Auth Service -> MongoDB (bottom) -->
+    <path d="M 584,212 V 356 Q 584,364 592,364 H 738" fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="608" y="344" width="96" height="12" rx="2" fill="var(--paper)"/>
+      <text x="656" y="353" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PRISMA UPSERT</text>
+    </g>
+
+    <!-- 7. Auth Service -> Browser Set-Cookie return (bottom dashed return path) -->
+    <path d="M 556,212 V 332 Q 556,340 548,340 H 148 Q 140,340 140,332 V 286" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="260" y="320" width="168" height="12" rx="2" fill="var(--paper)"/>
+      <text x="344" y="329" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">302 + ISOLATED HTTPONLY COOKIES</text>
+    </g>
+
+    <!-- Nodes -->
+    <!-- Node 1: Client Portal -->
+    <g data-role="node" data-variant="input">
+      <rect x="52" y="64" width="172" height="80" rx="6" fill="var(--paper)"/>
+      <rect x="52" y="64" width="172" height="80" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <rect x="64" y="74" width="48" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="88" y="83" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">NEXT.JS</text>
+      <text x="64" y="106" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">Client Storefront</text>
+      <text x="64" y="122" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">localhost:3000</text>
+      <text x="64" y="134" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">access_token · role:user</text>
+    </g>
+
+    <!-- Node 2: Vendor Portal -->
+    <g data-role="node" data-variant="input">
+      <rect x="52" y="196" width="172" height="88" rx="6" fill="var(--paper)"/>
+      <rect x="52" y="196" width="172" height="88" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <rect x="64" y="206" width="48" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="88" y="215" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">NEXT.JS</text>
+      <text x="64" y="238" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">Vendor Seller Center</text>
+      <text x="64" y="254" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">localhost:3001</text>
+      <text x="64" y="266" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">seller_access_token</text>
+      <text x="64" y="276" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">role:seller · /onboarding</text>
+    </g>
+
+    <!-- Node 3: API Gateway -->
+    <g data-role="node" data-variant="backend">
+      <rect x="304" y="128" width="148" height="84" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <rect x="316" y="138" width="52" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="342" y="147" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GATEWAY</text>
+      <text x="316" y="170" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">API Gateway</text>
+      <text x="316" y="186" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">localhost:8080</text>
+      <text x="316" y="200" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">CORS :3000/:3001 · Limit</text>
+    </g>
+
+    <!-- Node 4: Auth Service (Focal) -->
+    <g data-role="node" data-variant="focal">
+      <rect x="504" y="128" width="160" height="84" rx="6" fill="var(--paper)"/>
+      <rect x="504" y="128" width="160" height="84" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+      <rect x="516" y="138" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+      <text x="544" y="147" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AUTH CORE</text>
+      <text x="516" y="170" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">Auth Service</text>
+      <text x="516" y="186" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">localhost:6001 /api</text>
+      <text x="516" y="200" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">PKCE · OIDC · JWT Sign</text>
+    </g>
+
+    <!-- Node 5: Google OAuth / OIDC -->
+    <g data-role="node" data-variant="external">
+      <rect x="740" y="60" width="168" height="76" rx="6" fill="var(--paper)"/>
+      <rect x="740" y="60" width="168" height="76" rx="6" fill="var(--zone-fill)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+      <rect x="752" y="70" width="56" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="780" y="79" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXTERNAL</text>
+      <text x="752" y="102" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">Google OAuth / OIDC</text>
+      <text x="752" y="118" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">accounts.google.com</text>
+      <text x="752" y="129" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">JWKS · id_token</text>
+    </g>
+
+    <!-- Node 6: Redis -->
+    <g data-role="node" data-variant="store">
+      <rect x="740" y="192" width="168" height="76" rx="6" fill="var(--paper)"/>
+      <rect x="740" y="192" width="168" height="76" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+      <rect x="752" y="202" width="44" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="774" y="211" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+      <text x="752" y="234" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">Redis</text>
+      <text x="752" y="250" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">oauth:state:&lt;hash&gt;</text>
+      <text x="752" y="261" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">PKCE verifier · nonce</text>
+    </g>
+
+    <!-- Node 7: MongoDB / Prisma -->
+    <g data-role="node" data-variant="store">
+      <rect x="740" y="324" width="168" height="80" rx="6" fill="var(--paper)"/>
+      <rect x="740" y="324" width="168" height="80" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+      <rect x="752" y="334" width="44" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="774" y="343" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+      <text x="752" y="366" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">MongoDB (Prisma)</text>
+      <text x="752" y="382" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">users · sellers</text>
+      <text x="752" y="394" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">oauth_accounts · images</text>
+    </g>
+
+    <!-- Bottom Legend Strip -->
+    <line x1="32" y1="436" x2="928" y2="436" stroke="var(--rule)" stroke-width="1"/>
+    <rect x="32" y="448" width="12" height="12" rx="2" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+    <text x="50" y="457" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">FOCAL OAUTH ORCHESTRATOR</text>
+    <rect x="232" y="448" width="12" height="12" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+    <text x="250" y="457" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">PORTAL / DATA STORE</text>
+    <line x1="408" y1="454" x2="436" y2="454" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <text x="444" y="457" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">OAUTH HANDSHAKE</text>
+    <line x1="588" y1="454" x2="616" y2="454" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <text x="624" y="457" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">REDIRECT + COOKIE ISSUANCE</text>
+  </g>
+</svg>

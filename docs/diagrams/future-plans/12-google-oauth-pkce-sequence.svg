@@ -1,0 +1,227 @@
+<svg viewBox="0 0 960 660" width="960" height="660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="google-oauth-seq-title google-oauth-seq-desc">
+  <title id="google-oauth-seq-title">Google OAuth 2.0 Authorization Code with PKCE Sequence</title>
+  <desc id="google-oauth-seq-desc">Sequence diagram showing browser portal initiation, Redis state and PKCE verifier storage, Google consent redirect, single-use state verification, token exchange, account resolution, and isolated HttpOnly cookie issuance.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+        --lifeline: rgba(0, 0, 0, 0.22);
+        --activation: rgba(0, 0, 0, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+          --lifeline: rgba(255, 255, 255, 0.24);
+          --activation: rgba(255, 255, 255, 0.09);
+        }
+      }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--link)"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas frame -->
+  <rect x="0.5" y="0.5" width="959" height="659" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">SEQUENCE · PROPOSED GOOGLE OAUTH</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">OAuth 2.0 Authorization Code + PKCE Login Flow</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+
+  <g transform="translate(0, 56)">
+    <!-- Combined ALT fragment (valid state & verified email vs failure) -->
+    <g data-role="fragment">
+      <rect x="64" y="344" width="848" height="200" rx="4" fill="var(--zone-fill)" stroke="var(--lifeline)" stroke-width="1"/>
+      <rect x="64" y="344" width="40" height="16" rx="2" fill="var(--paper)" stroke="var(--lifeline)" stroke-width="1"/>
+      <text x="84" y="355" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">ALT</text>
+      <text x="114" y="355" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.04em">[state valid, ID token verified, email_verified == true]</text>
+      <line x1="72" y1="484" x2="904" y2="484" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="76" y="498" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.04em">[state expired/replayed, consent denied, or unverified email]</text>
+    </g>
+
+    <!-- Lifelines (5 actors at x=104, 292, 480, 668, 856) -->
+    <line x1="104" y1="76" x2="104" y2="564" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="292" y1="76" x2="292" y2="564" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="480" y1="76" x2="480" y2="564" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="668" y1="76" x2="668" y2="564" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="856" y1="76" x2="856" y2="564" stroke="var(--lifeline)" stroke-width="1" stroke-dasharray="3,3"/>
+
+    <!-- Activation bars -->
+    <rect x="288" y="108" width="8" height="24" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="476" y="108" width="8" height="92" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="852" y="140" width="8" height="24" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="664" y="228" width="8" height="32" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="476" y="288" width="8" height="240" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="852" y="316" width="8" height="20" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="664" y="384" width="8" height="28" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+    <rect x="852" y="424" width="8" height="20" fill="var(--activation)" stroke="var(--muted)" stroke-width="0.8"/>
+
+    <!-- Message 1: Browser -> Gateway -->
+    <line x1="108" y1="112" x2="286" y2="112" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="116" y="94" width="164" height="12" rx="2" fill="var(--paper)"/>
+      <text x="198" y="103" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">1. GET /api/auth/google?portal</text>
+    </g>
+
+    <!-- Message 2: Gateway -> Auth Service -->
+    <line x1="296" y1="124" x2="474" y2="124" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="330" y="106" width="112" height="12" rx="2" fill="var(--paper)"/>
+      <text x="386" y="115" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">2. Proxy to auth</text>
+    </g>
+
+    <!-- Message 3: Auth Service -> Redis/DB (store state + PKCE) -->
+    <line x1="484" y1="152" x2="850" y2="152" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="524" y="134" width="204" height="12" rx="2" fill="var(--paper)"/>
+      <text x="626" y="143" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">3. Redis SET oauth:state (PKCE, nonce, 5m)</text>
+    </g>
+
+    <!-- Message 4: Auth Service -> Browser (302 Google) -->
+    <line x1="476" y1="196" x2="110" y2="196" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="176" y="178" width="212" height="12" rx="2" fill="var(--paper)"/>
+      <text x="282" y="187" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">4. 302 Google OAuth + S256 + state cookie</text>
+    </g>
+
+    <!-- Message 5: Browser -> Google Consent -->
+    <line x1="108" y1="232" x2="662" y2="232" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="292" y="214" width="160" height="12" rx="2" fill="var(--paper)"/>
+      <text x="372" y="223" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">5. User authenticates &amp; consents</text>
+    </g>
+
+    <!-- Message 6: Google -> Browser (302 callback) -->
+    <line x1="664" y1="256" x2="110" y2="256" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="272" y="238" width="204" height="12" rx="2" fill="var(--paper)"/>
+      <text x="374" y="247" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">6. 302 /api/auth/google/callback?code&amp;state</text>
+    </g>
+
+    <!-- Message 7: Browser -> Auth Service via Gateway -->
+    <line x1="108" y1="292" x2="474" y2="292" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="176" y="274" width="212" height="12" rx="2" fill="var(--paper)"/>
+      <text x="282" y="283" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">7. GET /api/auth/google/callback (via GW)</text>
+    </g>
+
+    <!-- Message 8: Auth Service -> Redis (atomic GETDEL state) -->
+    <line x1="484" y1="324" x2="850" y2="324" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="524" y="306" width="208" height="12" rx="2" fill="var(--paper)"/>
+      <text x="628" y="315" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">8. Atomic GETDEL state + bind-cookie check</text>
+    </g>
+
+    <!-- Message 9 (ALT happy): Auth Service -> Google (token exchange) -->
+    <line x1="484" y1="388" x2="662" y2="388" stroke="var(--link)" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+    <g data-role="arrow-label">
+      <rect x="494" y="370" width="160" height="12" rx="2" fill="var(--paper)"/>
+      <text x="574" y="379" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">9. POST /token (code + verifier)</text>
+    </g>
+
+    <!-- Message 10: Google -> Auth Service (id_token) -->
+    <line x1="664" y1="408" x2="486" y2="408" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="502" y="390" width="144" height="12" rx="2" fill="var(--paper)"/>
+      <text x="574" y="399" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">10. Verified id_token (sub, email)</text>
+    </g>
+
+    <!-- Message 11: Auth Service -> MongoDB (upsert/link) -->
+    <line x1="484" y1="436" x2="850" y2="436" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="524" y="418" width="212" height="12" rx="2" fill="var(--paper)"/>
+      <text x="630" y="427" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">11. Upsert oauth_accounts + user/seller</text>
+    </g>
+
+    <!-- Message 12 (Headline Success): Auth Service -> Browser -->
+    <line x1="476" y1="468" x2="110" y2="468" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+    <g data-role="arrow-label">
+      <rect x="160" y="450" width="248" height="12" rx="2" fill="var(--paper)"/>
+      <text x="284" y="459" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">12. 302 Portal (/ or /onboarding) + JWT cookies</text>
+    </g>
+
+    <!-- ALT else: Auth Service -> Browser error redirect -->
+    <line x1="476" y1="528" x2="110" y2="528" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <g data-role="arrow-label">
+      <rect x="184" y="510" width="200" height="12" rx="2" fill="var(--paper)"/>
+      <text x="284" y="519" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">302 /login?auth_error=&lt;code&gt; (no cookies)</text>
+    </g>
+
+    <!-- Actor Boxes (drawn last, on top) -->
+    <!-- Actor 1: Browser Portal -->
+    <g data-role="node" data-variant="input">
+      <rect x="32" y="24" width="144" height="52" rx="6" fill="var(--paper)"/>
+      <rect x="32" y="24" width="144" height="52" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+      <text x="104" y="48" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Browser Portal</text>
+      <text x="104" y="62" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">:3000 or :3001</text>
+    </g>
+
+    <!-- Actor 2: API Gateway -->
+    <g data-role="node" data-variant="backend">
+      <rect x="220" y="24" width="144" height="52" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
+      <text x="292" y="48" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">API Gateway</text>
+      <text x="292" y="62" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">localhost:8080</text>
+    </g>
+
+    <!-- Actor 3: Auth Service (Focal) -->
+    <g data-role="node" data-variant="focal">
+      <rect x="408" y="24" width="144" height="52" rx="6" fill="var(--paper)"/>
+      <rect x="408" y="24" width="144" height="52" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4"/>
+      <text x="480" y="48" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Auth Service</text>
+      <text x="480" y="62" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">localhost:6001</text>
+    </g>
+
+    <!-- Actor 4: Google OIDC -->
+    <g data-role="node" data-variant="external">
+      <rect x="596" y="24" width="144" height="52" rx="6" fill="var(--paper)"/>
+      <rect x="596" y="24" width="144" height="52" rx="6" fill="var(--zone-fill)" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="668" y="48" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Google OIDC</text>
+      <text x="668" y="62" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">OAuth2 / JWKS</text>
+    </g>
+
+    <!-- Actor 5: Redis + MongoDB -->
+    <g data-role="node" data-variant="store">
+      <rect x="784" y="24" width="144" height="52" rx="6" fill="var(--paper)"/>
+      <rect x="784" y="24" width="144" height="52" rx="6" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+      <text x="856" y="48" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" text-anchor="middle">Redis &amp; MongoDB</text>
+      <text x="856" y="62" fill="var(--muted)" font-size="8.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">State + Prisma</text>
+    </g>
+
+    <!-- Footer Legend -->
+    <line x1="32" y1="572" x2="928" y2="572" stroke="var(--rule)" stroke-width="1"/>
+    <text x="32" y="590" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">NOTE: STATE COOKIE (HTTPONLY, SAMESITE=LAX, 5M) BINDS CALLBACK TO INITIATING BROWSER TO PREVENT LOGIN CSRF.</text>
+  </g>
+</svg>

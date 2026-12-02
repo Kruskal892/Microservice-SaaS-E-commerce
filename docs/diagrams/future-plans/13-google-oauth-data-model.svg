@@ -1,0 +1,233 @@
+<svg viewBox="0 0 960 568" width="960" height="568" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="google-oauth-er-title google-oauth-er-desc">
+  <title id="google-oauth-er-title">Google OAuth Identity Data Model (Prisma and MongoDB)</title>
+  <desc id="google-oauth-er-desc">Entity-relationship model showing separate users and sellers collections linked to oauth_accounts and images with MongoDB-safe unique compound indexes.</desc>
+  <defs>
+    <style>
+      :root {
+        --paper: #FFFFFF;
+        --paper-2: #F5F5F5;
+        --ink: #000000;
+        --ink-strong: #FFFFFF;
+        --muted: #595959;
+        --soft: #666666;
+        --rule: rgba(0, 0, 0, 0.12);
+        --rule-solid: #DEDEDE;
+        --accent: #B42318;
+        --accent-tint: rgba(180, 35, 24, 0.06);
+        --link: #292929;
+        --zone-fill: rgba(0, 0, 0, 0.025);
+        --zone-stroke: rgba(0, 0, 0, 0.15);
+        --tag-stroke: rgba(0, 0, 0, 0.32);
+        --tag-stroke-accent: rgba(180, 35, 24, 0.45);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0A0A0A;
+          --paper-2: #171717;
+          --ink: #FFFFFF;
+          --ink-strong: #000000;
+          --muted: #B3B3B3;
+          --soft: #9E9E9E;
+          --rule: rgba(255, 255, 255, 0.14);
+          --rule-solid: #333333;
+          --accent: #FDA29B;
+          --accent-tint: rgba(253, 162, 155, 0.10);
+          --link: #DEDEDE;
+          --zone-fill: rgba(255, 255, 255, 0.03);
+          --zone-stroke: rgba(255, 255, 255, 0.18);
+          --tag-stroke: rgba(255, 255, 255, 0.30);
+          --tag-stroke-accent: rgba(253, 162, 155, 0.50);
+        }
+      }
+    </style>
+  </defs>
+
+  <!-- Canvas frame -->
+  <rect x="0.5" y="0.5" width="959" height="567" rx="8" fill="var(--paper)" stroke="var(--rule-solid)" stroke-width="1"/>
+  <text x="32" y="24" fill="var(--muted)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" letter-spacing="0.16em">ER / DATA MODEL · PROPOSED GOOGLE OAUTH</text>
+  <text x="32" y="46" fill="var(--ink)" font-size="18" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" letter-spacing="-0.02em">Identity Collections: users, sellers, oauth_accounts, images</text>
+  <line x1="32" y1="56" x2="928" y2="56" stroke="var(--rule)" stroke-width="1"/>
+
+  <g transform="translate(0, 56)">
+    <!-- Relationship Lines (orthogonal, drawn before entity boxes) -->
+    <!-- 1. users (right x=304, y=132) -> oauth_accounts (left x=344, y=132) -->
+    <line x1="304" y1="132" x2="344" y2="132" stroke="var(--accent)" stroke-width="1.3"/>
+    <g data-role="arrow-label">
+      <rect x="308" y="114" width="16" height="12" rx="2" fill="var(--paper)"/>
+      <text x="316" y="123" fill="var(--accent)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="318" y="138" width="24" height="12" rx="2" fill="var(--paper)"/>
+      <text x="330" y="147" fill="var(--accent)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..*</text>
+    </g>
+
+    <!-- 2. oauth_accounts (right x=616, y=132) -> sellers (left x=656, y=132) -->
+    <line x1="616" y1="132" x2="656" y2="132" stroke="var(--accent)" stroke-width="1.3"/>
+    <g data-role="arrow-label">
+      <rect x="618" y="138" width="24" height="12" rx="2" fill="var(--paper)"/>
+      <text x="630" y="147" fill="var(--accent)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..*</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="636" y="114" width="16" height="12" rx="2" fill="var(--paper)"/>
+      <text x="644" y="123" fill="var(--accent)" font-size="8" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+    </g>
+
+    <!-- 3. users (bottom x=168, y=268) -> images (left x=344, y=384) -->
+    <path d="M 168,268 V 376 Q 168,384 176,384 H 344" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    <g data-role="arrow-label">
+      <rect x="176" y="276" width="28" height="12" rx="2" fill="var(--paper)"/>
+      <text x="190" y="285" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..1</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="212" y="364" width="96" height="12" rx="2" fill="var(--paper)"/>
+      <text x="260" y="373" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">AVATAR (USERID)</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="312" y="390" width="28" height="12" rx="2" fill="var(--paper)"/>
+      <text x="326" y="399" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..1</text>
+    </g>
+
+    <!-- 4. sellers (bottom x=792, y=304) -> images (right x=616, y=384) -->
+    <path d="M 792,304 V 376 Q 792,384 784,384 H 616" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+    <g data-role="arrow-label">
+      <rect x="756" y="312" width="28" height="12" rx="2" fill="var(--paper)"/>
+      <text x="770" y="321" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..1</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="652" y="364" width="104" height="12" rx="2" fill="var(--paper)"/>
+      <text x="704" y="373" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">AVATAR (SELLERID)</text>
+    </g>
+    <g data-role="arrow-label">
+      <rect x="620" y="390" width="28" height="12" rx="2" fill="var(--paper)"/>
+      <text x="634" y="399" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">0..1</text>
+    </g>
+
+    <!-- Entity 1: users -->
+    <g data-role="node" data-variant="default">
+      <rect x="32" y="28" width="272" height="240" rx="6" fill="var(--paper)"/>
+      <rect x="32" y="28" width="272" height="44" rx="6" fill="var(--paper-2)"/>
+      <rect x="32" y="66" width="272" height="6" fill="var(--paper-2)"/>
+      <rect x="32" y="28" width="272" height="240" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+      <line x1="32" y1="72" x2="304" y2="72" stroke="var(--rule-solid)" stroke-width="1"/>
+      <rect x="44" y="35" width="44" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="66" y="44" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+      <text x="44" y="62" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">users</text>
+      <text x="44" y="88" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+      <text x="56" y="88" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+      <text x="292" y="88" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId (PK)</text>
+      <text x="56" y="106" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">name</text>
+      <text x="292" y="106" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+      <text x="56" y="124" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">email</text>
+      <text x="292" y="124" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string (UK)</text>
+      <text x="56" y="142" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">emailVerified</text>
+      <text x="292" y="142" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">boolean</text>
+      <text x="56" y="160" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">password</text>
+      <text x="292" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string? (bcrypt)</text>
+      <text x="56" y="178" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">avatarUrl</text>
+      <text x="292" y="178" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string? (Google)</text>
+      <text x="56" y="196" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">following</text>
+      <text x="292" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string[]</text>
+      <text x="56" y="214" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt</text>
+      <text x="292" y="214" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+      <text x="56" y="232" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">updatedAt</text>
+      <text x="292" y="232" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+      <text x="56" y="254" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">INDEX: unique(email)</text>
+    </g>
+
+    <!-- Entity 2: oauth_accounts (Focal) -->
+    <g data-role="node" data-variant="focal">
+      <rect x="344" y="28" width="272" height="240" rx="6" fill="var(--paper)"/>
+      <rect x="344" y="28" width="272" height="44" rx="6" fill="var(--accent-tint)"/>
+      <rect x="344" y="66" width="272" height="6" fill="var(--accent-tint)"/>
+      <rect x="344" y="28" width="272" height="240" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
+      <line x1="344" y1="72" x2="616" y2="72" stroke="var(--rule-solid)" stroke-width="1"/>
+      <rect x="356" y="35" width="76" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke-accent)" stroke-width="0.8"/>
+      <text x="394" y="44" fill="var(--accent)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IDENTITY LINK</text>
+      <text x="356" y="62" fill="var(--accent)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">oauth_accounts</text>
+      <text x="356" y="88" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+      <text x="368" y="88" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+      <text x="604" y="88" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId (PK)</text>
+      <text x="368" y="106" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">provider</text>
+      <text x="604" y="106" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">AuthProvider (GOOGLE)</text>
+      <text x="368" y="124" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">providerAccountId</text>
+      <text x="604" y="124" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string (Google sub)</text>
+      <text x="368" y="142" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">portal</text>
+      <text x="604" y="142" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">AuthPortal (CLIENT|VENDOR)</text>
+      <text x="368" y="160" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">providerEmail</text>
+      <text x="604" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string (normalized)</text>
+      <text x="356" y="178" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">&#8594;</text>
+      <text x="368" y="178" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">userId</text>
+      <text x="604" y="178" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId? (FK users)</text>
+      <text x="356" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">&#8594;</text>
+      <text x="368" y="196" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">sellerId</text>
+      <text x="604" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId? (FK sellers)</text>
+      <text x="368" y="214" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt</text>
+      <text x="604" y="214" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+      <text x="356" y="242" fill="var(--accent)" font-size="7.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">UK: (provider, providerAccountId, portal)</text>
+      <text x="356" y="256" fill="var(--soft)" font-size="7.5" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">NO @unique ON NULLABLE FK (MONGODB SAFE)</text>
+    </g>
+
+    <!-- Entity 3: sellers -->
+    <g data-role="node" data-variant="default">
+      <rect x="656" y="28" width="272" height="276" rx="6" fill="var(--paper)"/>
+      <rect x="656" y="28" width="272" height="44" rx="6" fill="var(--paper-2)"/>
+      <rect x="656" y="66" width="272" height="6" fill="var(--paper-2)"/>
+      <rect x="656" y="28" width="272" height="276" rx="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+      <line x1="656" y1="72" x2="928" y2="72" stroke="var(--rule-solid)" stroke-width="1"/>
+      <rect x="668" y="35" width="48" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="692" y="44" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">VENDOR</text>
+      <text x="668" y="62" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">sellers</text>
+      <text x="668" y="88" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+      <text x="680" y="88" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+      <text x="916" y="88" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId (PK)</text>
+      <text x="680" y="106" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">name</text>
+      <text x="916" y="106" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+      <text x="680" y="124" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">email</text>
+      <text x="916" y="124" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string (UK)</text>
+      <text x="680" y="142" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">emailVerified</text>
+      <text x="916" y="142" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">boolean</text>
+      <text x="680" y="160" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">password</text>
+      <text x="916" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string? (bcrypt)</text>
+      <text x="680" y="178" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">phone_number</text>
+      <text x="916" y="178" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string?</text>
+      <text x="680" y="196" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">country</text>
+      <text x="916" y="196" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string?</text>
+      <text x="680" y="214" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">shopName</text>
+      <text x="916" y="214" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string?</text>
+      <text x="680" y="232" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">onboardingStatus</text>
+      <text x="916" y="232" fill="var(--accent)" font-size="8.5" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">PENDING | ACTIVE</text>
+      <text x="680" y="250" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">avatarUrl</text>
+      <text x="916" y="250" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string?</text>
+      <text x="680" y="268" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">createdAt/updatedAt</text>
+      <text x="916" y="268" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">datetime</text>
+      <text x="680" y="290" fill="var(--soft)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">INDEX: unique(email)</text>
+    </g>
+
+    <!-- Entity 4: images -->
+    <g data-role="node" data-variant="store">
+      <rect x="344" y="320" width="272" height="132" rx="6" fill="var(--paper)"/>
+      <rect x="344" y="320" width="272" height="44" rx="6" fill="var(--paper-2)"/>
+      <rect x="344" y="358" width="272" height="6" fill="var(--paper-2)"/>
+      <rect x="344" y="320" width="272" height="132" rx="6" fill="none" stroke="var(--muted)" stroke-width="1"/>
+      <line x1="344" y1="364" x2="616" y2="364" stroke="var(--rule-solid)" stroke-width="1"/>
+      <rect x="356" y="327" width="44" height="12" rx="2" fill="transparent" stroke="var(--tag-stroke)" stroke-width="0.8"/>
+      <text x="378" y="336" fill="var(--muted)" font-size="7" font-weight="500" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MEDIA</text>
+      <text x="356" y="354" fill="var(--ink)" font-size="12" font-weight="600" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif">images</text>
+      <text x="356" y="380" fill="var(--accent)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">#</text>
+      <text x="368" y="380" fill="var(--ink)" font-size="9" font-weight="600" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">id</text>
+      <text x="604" y="380" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId (PK)</text>
+      <text x="368" y="398" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">file_id / url</text>
+      <text x="604" y="398" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">string</text>
+      <text x="356" y="416" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">&#8594;</text>
+      <text x="368" y="416" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">userId</text>
+      <text x="604" y="416" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId? (unique)</text>
+      <text x="356" y="434" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">&#8594;</text>
+      <text x="368" y="434" fill="var(--ink)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">sellerId</text>
+      <text x="604" y="434" fill="var(--muted)" font-size="9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace" text-anchor="end">ObjectId? (unique)</text>
+    </g>
+
+    <!-- Bottom Note Strip -->
+    <line x1="32" y1="472" x2="928" y2="472" stroke="var(--rule)" stroke-width="1"/>
+    <text x="32" y="490" fill="var(--muted)" font-size="8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace">SAME GOOGLE SUB MAY LINK TO ONE USER (PORTAL=CLIENT) AND ONE SELLER (PORTAL=VENDOR) INDEPENDENTLY.</text>
+  </g>
+</svg>
